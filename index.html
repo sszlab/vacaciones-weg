@@ -99,7 +99,7 @@
   .rt-banner .btn{flex:none}
   /* v0.8.0: días con cambios recientes — el último cambio y los de
      las 24 h anteriores a él, solo días de hoy en adelante.
-     v0.9.11: mismo criterio unificado que el salto (v0.9.4): se
+     v0.10.1: mismo criterio unificado que el salto (v0.9.4): se
      anima SOLO el evento (su pastilla, salto-ev), vacaciones
      incluidas. Esta clase en la celda queda solo como reserva,
      cuando el evento cambiado no tiene pastilla visible ese día
@@ -225,7 +225,7 @@
   .tipo-badge.fest-pendiente{background:var(--surface2);color:var(--muted);border-color:var(--line-strong);border-style:dashed}
   .legend-chip.fest-pendiente{background:var(--surface2);color:var(--muted);border:1px dashed var(--line-strong)}
   .mday-abs{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-height:0}
-  /* v0.9.11: con 2 o más eventos el mismo día, cada pastilla ocupa
+  /* v0.10.1: con 2 o más eventos el mismo día, cada pastilla ocupa
      solo su altura natural, apilada desde arriba, igual que cuando
      hay un solo evento (decisión de Sergio 10-dic). Antes la zona
      se repartía en cuadrícula y las pastillas se estiraban para
@@ -1007,11 +1007,10 @@
 <div class="day-popover" id="dayPopover" hidden role="dialog" aria-label="Añadir ausencia"></div>
 
 <script src="data:application/javascript;base64,InVzZSBzdHJpY3QiOwovKiBaSVAgbcOtbmltbyBlbiBKYXZhU2NyaXB0IG9yZGluYXJpbywgY29uIGxhIG1pc21hIGludGVyZmF6IHF1ZSBlbAogICBwcm9ncmFtYSB1c2EgZGUgSlNaaXA6IEpTWmlwLmxvYWRBc3luYyhidWZmZXIpLCB6aXAuZmlsZShydXRhKSBwYXJhCiAgIGxlZXIgKGFzeW5jKCJzdHJpbmciKSksIHppcC5maWxlKHJ1dGEsIHRleHRvKSBwYXJhIGVzY3JpYmlyLAogICB6aXAucmVtb3ZlKHJ1dGEpIHkgemlwLmdlbmVyYXRlQXN5bmMoe3R5cGU6ImJsb2IiLCBtaW1lVHlwZX0pLgogICBMYSBkZXNjb21wcmVzacOzbiB1c2EgRGVjb21wcmVzc2lvblN0cmVhbSgiZGVmbGF0ZS1yYXciKSwgQVBJCiAgIGVzdMOhbmRhciBkZWwgbmF2ZWdhZG9yOyBsYXMgZW50cmFkYXMgbnVldmFzIG8gbW9kaWZpY2FkYXMgc2UKICAgZ3VhcmRhbiBzaW4gY29tcHJpbWlyIChtw6l0b2RvIMKrc3RvcmVkwrssIHbDoWxpZG8gZW4gY3VhbHF1aWVyIFpJUCksCiAgIGFzw60gbm8gaGFjZSBmYWx0YSBuaW5ndW5hIGxpYnJlcsOtYSBleHRlcm5hIG5pIGPDs2RpZ28gZ2VuZXJhZG8uICovCihmdW5jdGlvbigpewogIHZhciBDUkNfVEFCTEUgPSBudWxsOwogIGZ1bmN0aW9uIGNyY1RhYmxlKCl7CiAgICBpZihDUkNfVEFCTEUpIHJldHVybiBDUkNfVEFCTEU7CiAgICBDUkNfVEFCTEUgPSBbXTsKICAgIGZvcih2YXIgbj0wOyBuPDI1NjsgbisrKXsKICAgICAgdmFyIGMgPSBuOwogICAgICBmb3IodmFyIGs9MDsgazw4OyBrKyspIGMgPSAoYyAmIDEpID8gKDB4RURCODgzMjAgXiAoYyA+Pj4gMSkpIDogKGMgPj4+IDEpOwogICAgICBDUkNfVEFCTEVbbl0gPSBjID4+PiAwOwogICAgfQogICAgcmV0dXJuIENSQ19UQUJMRTsKICB9CiAgZnVuY3Rpb24gY3JjMzIoYnl0ZXMpewogICAgdmFyIHRhYmxlID0gY3JjVGFibGUoKSwgY3JjID0gMHhGRkZGRkZGRjsKICAgIGZvcih2YXIgaT0wOyBpPGJ5dGVzLmxlbmd0aDsgaSsrKSBjcmMgPSB0YWJsZVsoY3JjIF4gYnl0ZXNbaV0pICYgMHhGRl0gXiAoY3JjID4+PiA4KTsKICAgIHJldHVybiAoY3JjIF4gMHhGRkZGRkZGRikgPj4+IDA7CiAgfQogIGZ1bmN0aW9uIHUxNihiLCBvKXsgcmV0dXJuIGJbb10gfCAoYltvKzFdIDw8IDgpOyB9CiAgZnVuY3Rpb24gdTMyKGIsIG8peyByZXR1cm4gKGJbb10gfCAoYltvKzFdIDw8IDgpIHwgKGJbbysyXSA8PCAxNikgfCAoYltvKzNdIDw8IDI0KSkgPj4+IDA7IH0KICBmdW5jdGlvbiBpbmZsYXIoYnl0ZXMpewogICAgaWYodHlwZW9mIERlY29tcHJlc3Npb25TdHJlYW0gPT09ICJ1bmRlZmluZWQiKSByZXR1cm4gUHJvbWlzZS5yZWplY3QobmV3IEVycm9yKCJFc3RlIG5hdmVnYWRvciBubyBwdWVkZSBkZXNjb21wcmltaXIgZWwgYXJjaGl2byAoZmFsdGEgRGVjb21wcmVzc2lvblN0cmVhbSkuIikpOwogICAgdmFyIGRzID0gbmV3IERlY29tcHJlc3Npb25TdHJlYW0oImRlZmxhdGUtcmF3Iik7CiAgICB2YXIgc3RyZWFtID0gbmV3IEJsb2IoW2J5dGVzXSkuc3RyZWFtKCkucGlwZVRocm91Z2goZHMpOwogICAgcmV0dXJuIG5ldyBSZXNwb25zZShzdHJlYW0pLmFycmF5QnVmZmVyKCkudGhlbihmdW5jdGlvbihhYil7IHJldHVybiBuZXcgVWludDhBcnJheShhYik7IH0pOwogIH0KICBmdW5jdGlvbiBaaXBFbnRyeShub21icmUsIG1ldG9kbywgY29tcHJpbWlkbywgY3JjLCB0YW1SZWFsKXsKICAgIHRoaXMubm9tYnJlID0gbm9tYnJlOyB0aGlzLm1ldG9kbyA9IG1ldG9kbzsgdGhpcy5jb21wcmltaWRvID0gY29tcHJpbWlkbzsKICAgIHRoaXMuY3JjID0gY3JjOyB0aGlzLnRhbVJlYWwgPSB0YW1SZWFsOyB0aGlzLnRleHRvTnVldm8gPSBudWxsOwogIH0KICBaaXBFbnRyeS5wcm90b3R5cGUuYXN5bmMgPSBmdW5jdGlvbih0aXBvKXsKICAgIGlmKHRpcG8gIT09ICJzdHJpbmciKSByZXR1cm4gUHJvbWlzZS5yZWplY3QobmV3IEVycm9yKCJ6aXAtbG9jYWwgc29sbyBhZG1pdGUgYXN5bmMoXCJzdHJpbmdcIikiKSk7CiAgICBpZih0aGlzLnRleHRvTnVldm8gIT0gbnVsbCkgcmV0dXJuIFByb21pc2UucmVzb2x2ZSh0aGlzLnRleHRvTnVldm8pOwogICAgdmFyIGRhdG9zID0gdGhpcy5tZXRvZG8gPT09IDAgPyBQcm9taXNlLnJlc29sdmUodGhpcy5jb21wcmltaWRvKQogICAgICA6IHRoaXMubWV0b2RvID09PSA4ID8gaW5mbGFyKHRoaXMuY29tcHJpbWlkbykKICAgICAgOiBQcm9taXNlLnJlamVjdChuZXcgRXJyb3IoIk3DqXRvZG8gZGUgY29tcHJlc2nDs24gbm8gYWRtaXRpZG86ICIgKyB0aGlzLm1ldG9kbykpOwogICAgcmV0dXJuIGRhdG9zLnRoZW4oZnVuY3Rpb24oYil7IHJldHVybiBuZXcgVGV4dERlY29kZXIoInV0Zi04IikuZGVjb2RlKGIpOyB9KTsKICB9OwogIGZ1bmN0aW9uIFppcChlbnRyYWRhcyl7IHRoaXMuZW50cmFkYXMgPSBlbnRyYWRhczsgfQogIFppcC5wcm90b3R5cGUuZmlsZSA9IGZ1bmN0aW9uKG5vbWJyZSwgY29udGVuaWRvKXsKICAgIHZhciBpOwogICAgZm9yKGk9MDsgaTx0aGlzLmVudHJhZGFzLmxlbmd0aDsgaSsrKSBpZih0aGlzLmVudHJhZGFzW2ldLm5vbWJyZSA9PT0gbm9tYnJlKSBicmVhazsKICAgIGlmKGNvbnRlbmlkbyA9PT0gdW5kZWZpbmVkKSByZXR1cm4gaSA8IHRoaXMuZW50cmFkYXMubGVuZ3RoID8gdGhpcy5lbnRyYWRhc1tpXSA6IG51bGw7CiAgICBpZihpIDwgdGhpcy5lbnRyYWRhcy5sZW5ndGgpeyB0aGlzLmVudHJhZGFzW2ldLnRleHRvTnVldm8gPSBTdHJpbmcoY29udGVuaWRvKTsgfQogICAgZWxzZSB7IHZhciBlID0gbmV3IFppcEVudHJ5KG5vbWJyZSwgMCwgbmV3IFVpbnQ4QXJyYXkoMCksIDAsIDApOyBlLnRleHRvTnVldm8gPSBTdHJpbmcoY29udGVuaWRvKTsgdGhpcy5lbnRyYWRhcy5wdXNoKGUpOyB9CiAgICByZXR1cm4gdGhpczsKICB9OwogIFppcC5wcm90b3R5cGUucmVtb3ZlID0gZnVuY3Rpb24obm9tYnJlKXsKICAgIHRoaXMuZW50cmFkYXMgPSB0aGlzLmVudHJhZGFzLmZpbHRlcihmdW5jdGlvbihlKXsgcmV0dXJuIGUubm9tYnJlICE9PSBub21icmU7IH0pOwogIH07CiAgWmlwLnByb3RvdHlwZS5nZW5lcmF0ZUFzeW5jID0gZnVuY3Rpb24ob3BjaW9uZXMpewogICAgdmFyIGVuYyA9IG5ldyBUZXh0RW5jb2RlcigpOwogICAgdmFyIHBhcnRlcyA9IFtdLCBjZW50cmFsID0gW10sIG9mZnNldCA9IDA7CiAgICB2YXIgRE9TX0ZFQ0hBID0gMHgyMSwgRE9TX0hPUkEgPSAwOyAvKiAxOTgwLTAxLTAxIDAwOjAwLCBmZWNoYSBmaWphIHbDoWxpZGEgKi8KICAgIHZhciBwcm9tZXNhcyA9IHRoaXMuZW50cmFkYXMubWFwKGZ1bmN0aW9uKGUpewogICAgICB2YXIgZGF0b3NQcm9taXNlOwogICAgICBpZihlLnRleHRvTnVldm8gIT0gbnVsbCkgZGF0b3NQcm9taXNlID0gUHJvbWlzZS5yZXNvbHZlKHtieXRlczogZW5jLmVuY29kZShlLnRleHRvTnVldm8pLCBtZXRvZG86IDB9KTsKICAgICAgZWxzZSBpZihlLm1ldG9kbyA9PT0gMCB8fCBlLm1ldG9kbyA9PT0gOCkgZGF0b3NQcm9taXNlID0gUHJvbWlzZS5yZXNvbHZlKHtieXRlczogZS5jb21wcmltaWRvLCBtZXRvZG86IGUubWV0b2RvLCBjcmM6IGUuY3JjLCB0YW1SZWFsOiBlLnRhbVJlYWx9KTsKICAgICAgZWxzZSByZXR1cm4gUHJvbWlzZS5yZWplY3QobmV3IEVycm9yKCJNw6l0b2RvIGRlIGNvbXByZXNpw7NuIG5vIGFkbWl0aWRvOiAiICsgZS5tZXRvZG8pKTsKICAgICAgcmV0dXJuIGRhdG9zUHJvbWlzZS50aGVuKGZ1bmN0aW9uKGQpewogICAgICAgIHZhciBjcmMgPSBkLmNyYyAhPSBudWxsID8gZC5jcmMgOiBjcmMzMihkLmJ5dGVzKTsKICAgICAgICB2YXIgdGFtUmVhbCA9IGQudGFtUmVhbCAhPSBudWxsID8gZC50YW1SZWFsIDogZC5ieXRlcy5sZW5ndGg7CiAgICAgICAgdmFyIG5vbWJyZUIgPSBlbmMuZW5jb2RlKGUubm9tYnJlKTsKICAgICAgICB2YXIgbGggPSBuZXcgRGF0YVZpZXcobmV3IEFycmF5QnVmZmVyKDMwKSk7CiAgICAgICAgbGguc2V0VWludDMyKDAsIDB4MDQwMzRiNTAsIHRydWUpOyBsaC5zZXRVaW50MTYoNCwgMjAsIHRydWUpOyBsaC5zZXRVaW50MTYoNiwgMHgwODAwLCB0cnVlKTsKICAgICAgICBsaC5zZXRVaW50MTYoOCwgZC5tZXRvZG8sIHRydWUpOyBsaC5zZXRVaW50MTYoMTAsIERPU19IT1JBLCB0cnVlKTsgbGguc2V0VWludDE2KDEyLCBET1NfRkVDSEEsIHRydWUpOwogICAgICAgIGxoLnNldFVpbnQzMigxNCwgY3JjLCB0cnVlKTsgbGguc2V0VWludDMyKDE4LCBkLmJ5dGVzLmxlbmd0aCwgdHJ1ZSk7IGxoLnNldFVpbnQzMigyMiwgdGFtUmVhbCwgdHJ1ZSk7CiAgICAgICAgbGguc2V0VWludDE2KDI2LCBub21icmVCLmxlbmd0aCwgdHJ1ZSk7IGxoLnNldFVpbnQxNigyOCwgMCwgdHJ1ZSk7CiAgICAgICAgcGFydGVzLnB1c2gobmV3IFVpbnQ4QXJyYXkobGguYnVmZmVyKSwgbm9tYnJlQiwgZC5ieXRlcyk7CiAgICAgICAgdmFyIGNoID0gbmV3IERhdGFWaWV3KG5ldyBBcnJheUJ1ZmZlcig0NikpOwogICAgICAgIGNoLnNldFVpbnQzMigwLCAweDAyMDE0YjUwLCB0cnVlKTsgY2guc2V0VWludDE2KDQsIDIwLCB0cnVlKTsgY2guc2V0VWludDE2KDYsIDIwLCB0cnVlKTsKICAgICAgICBjaC5zZXRVaW50MTYoOCwgMHgwODAwLCB0cnVlKTsgY2guc2V0VWludDE2KDEwLCBkLm1ldG9kbywgdHJ1ZSk7IGNoLnNldFVpbnQxNigxMiwgRE9TX0hPUkEsIHRydWUpOwogICAgICAgIGNoLnNldFVpbnQxNigxNCwgRE9TX0ZFQ0hBLCB0cnVlKTsgY2guc2V0VWludDMyKDE2LCBjcmMsIHRydWUpOyBjaC5zZXRVaW50MzIoMjAsIGQuYnl0ZXMubGVuZ3RoLCB0cnVlKTsKICAgICAgICBjaC5zZXRVaW50MzIoMjQsIHRhbVJlYWwsIHRydWUpOyBjaC5zZXRVaW50MTYoMjgsIG5vbWJyZUIubGVuZ3RoLCB0cnVlKTsKICAgICAgICBjaC5zZXRVaW50MzIoNDIsIG9mZnNldCwgdHJ1ZSk7CiAgICAgICAgY2VudHJhbC5wdXNoKG5ldyBVaW50OEFycmF5KGNoLmJ1ZmZlciksIG5vbWJyZUIpOwogICAgICAgIG9mZnNldCArPSAzMCArIG5vbWJyZUIubGVuZ3RoICsgZC5ieXRlcy5sZW5ndGg7CiAgICAgIH0pOwogICAgfSk7CiAgICByZXR1cm4gUHJvbWlzZS5hbGwocHJvbWVzYXMpLnRoZW4oZnVuY3Rpb24oKXsKICAgICAgdmFyIHRhbUNlbnRyYWwgPSBjZW50cmFsLnJlZHVjZShmdW5jdGlvbihhLCBwKXsgcmV0dXJuIGEgKyBwLmxlbmd0aDsgfSwgMCk7CiAgICAgIHZhciBmaW4gPSBuZXcgRGF0YVZpZXcobmV3IEFycmF5QnVmZmVyKDIyKSk7CiAgICAgIGZpbi5zZXRVaW50MzIoMCwgMHgwNjA1NGI1MCwgdHJ1ZSk7CiAgICAgIGZpbi5zZXRVaW50MTYoOCwgcHJvbWVzYXMubGVuZ3RoLCB0cnVlKTsKICAgICAgZmluLnNldFVpbnQxNigxMCwgcHJvbWVzYXMubGVuZ3RoLCB0cnVlKTsKICAgICAgZmluLnNldFVpbnQzMigxMiwgdGFtQ2VudHJhbCwgdHJ1ZSk7IGZpbi5zZXRVaW50MzIoMTYsIG9mZnNldCwgdHJ1ZSk7CiAgICAgIHZhciB0b2RvID0gcGFydGVzLmNvbmNhdChjZW50cmFsLCBbbmV3IFVpbnQ4QXJyYXkoZmluLmJ1ZmZlcildKTsKICAgICAgcmV0dXJuIG5ldyBCbG9iKHRvZG8sIHt0eXBlOiAob3BjaW9uZXMgJiYgb3BjaW9uZXMubWltZVR5cGUpIHx8ICJhcHBsaWNhdGlvbi96aXAifSk7CiAgICB9KTsKICB9OwogIGZ1bmN0aW9uIGxvYWRBc3luYyhidWZmZXIpewogICAgdmFyIGIgPSBuZXcgVWludDhBcnJheShidWZmZXIpOwogICAgdmFyIGVvY2QgPSAtMTsKICAgIGZvcih2YXIgaSA9IGIubGVuZ3RoIC0gMjI7IGkgPj0gMCAmJiBpID49IGIubGVuZ3RoIC0gMjIgLSA2NTUzNjsgaS0tKXsKICAgICAgaWYodTMyKGIsIGkpID09PSAweDA2MDU0YjUwKXsgZW9jZCA9IGk7IGJyZWFrOyB9CiAgICB9CiAgICBpZihlb2NkIDwgMCkgcmV0dXJuIFByb21pc2UucmVqZWN0KG5ldyBFcnJvcigiQXJjaGl2byBaSVAgbm8gdsOhbGlkbzogZmFsdGEgZWwgZGlyZWN0b3JpbyBmaW5hbC4iKSk7CiAgICB2YXIgdG90YWwgPSB1MTYoYiwgZW9jZCArIDEwKSwgcG9zID0gdTMyKGIsIGVvY2QgKyAxNik7CiAgICB2YXIgZW50cmFkYXMgPSBbXSwgZGVjID0gbmV3IFRleHREZWNvZGVyKCJ1dGYtOCIpOwogICAgZm9yKHZhciBuPTA7IG48dG90YWw7IG4rKyl7CiAgICAgIGlmKHUzMihiLCBwb3MpICE9PSAweDAyMDE0YjUwKSByZXR1cm4gUHJvbWlzZS5yZWplY3QobmV3IEVycm9yKCJBcmNoaXZvIFpJUCBubyB2w6FsaWRvOiBkaXJlY3RvcmlvIGNlbnRyYWwgY29ycnVwdG8uIikpOwogICAgICB2YXIgbWV0b2RvID0gdTE2KGIsIHBvcyArIDEwKSwgY3JjID0gdTMyKGIsIHBvcyArIDE2KTsKICAgICAgdmFyIHRhbUNvbXAgPSB1MzIoYiwgcG9zICsgMjApLCB0YW1SZWFsID0gdTMyKGIsIHBvcyArIDI0KTsKICAgICAgdmFyIG5MZW4gPSB1MTYoYiwgcG9zICsgMjgpLCBlTGVuID0gdTE2KGIsIHBvcyArIDMwKSwgY0xlbiA9IHUxNihiLCBwb3MgKyAzMik7CiAgICAgIHZhciBub21icmUgPSBkZWMuZGVjb2RlKGIuc3ViYXJyYXkocG9zICsgNDYsIHBvcyArIDQ2ICsgbkxlbikpOwogICAgICB2YXIgbGhPZmYgPSB1MzIoYiwgcG9zICsgNDIpOwogICAgICB2YXIgbGhOb20gPSB1MTYoYiwgbGhPZmYgKyAyNiksIGxoRXh0ID0gdTE2KGIsIGxoT2ZmICsgMjgpOwogICAgICB2YXIgZGF0b3NPZmYgPSBsaE9mZiArIDMwICsgbGhOb20gKyBsaEV4dDsKICAgICAgZW50cmFkYXMucHVzaChuZXcgWmlwRW50cnkobm9tYnJlLCBtZXRvZG8sIGIuc3ViYXJyYXkoZGF0b3NPZmYsIGRhdG9zT2ZmICsgdGFtQ29tcCksIGNyYywgdGFtUmVhbCkpOwogICAgICBwb3MgKz0gNDYgKyBuTGVuICsgZUxlbiArIGNMZW47CiAgICB9CiAgICByZXR1cm4gUHJvbWlzZS5yZXNvbHZlKG5ldyBaaXAoZW50cmFkYXMpKTsKICB9CiAgd2luZG93LkpTWmlwID0geyBsb2FkQXN5bmM6IGxvYWRBc3luYyB9Owp9KSgpOwo="></script>
-<!-- Cliente de Supabase (solo se usa su canal Realtime para los
-     cambios en vivo de la v0.7.0; el resto del programa sigue con la
-     API REST como siempre). Si el CDN no responde, el programa
-     funciona igual, simplemente sin cambios en vivo. -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<!-- Desde la v0.10.0 ya no se carga el cliente de Supabase: los cambios
+     en vivo van por sondeo (ver «CAMBIOS EN VIVO») y los datos van por
+     la función «puerta-equipo»; la clave publicable ya no está en la
+     página y no hace falta ningún CDN. -->
 <script>
 "use strict";
 /* Versionado del programa: numeración 0.x — el minor (0.X) sube con
@@ -1360,7 +1359,23 @@
    fusionan en uno cuando entre ellos solo hay días no laborables
    («V 28 Dic–5 Ene»), y al pinchar un rango se resaltan TODOS sus
    días en el calendario, no solo el primero (saltoFechas). */
-/* v0.9.11: la exportación a Excel escribe los bloques semanales que
+/* v0.10.0: la base tiene puerta en el servidor (sube el minor).
+   (1) Todas las peticiones a Supabase pasan por la función
+   «puerta-equipo»: comprueba la contraseña de equipo en el servidor
+   y usa la clave de servicio; la base tiene el RLS activado sin
+   acceso para la clave publicable, así que sin la contraseña no se
+   lee ni se escribe nada. La clave publicable sale del HTML y ya no
+   se carga el cliente de Supabase. Al actualizar, la contraseña se
+   pide una vez más (antes solo se guardaba su hash).
+   (2) Los cambios en vivo ya no van por Realtime (incompatible con
+   el RLS): el programa sondea cada 30 s el último cambio del
+   registro y, si hay uno nuevo, fusiona como siempre.
+   (3) La importación JSON ya funciona: la función importar_datos
+   de la base rechazaba los borrados sin WHERE por PostgREST (estaba
+   rota desde la v0.5.7); ahora los borrados llevan WHERE y la
+   sustitución conserva regbase, orden, fecha de nacimiento y fecha
+   de creación. */
+/* v0.10.1: la exportación a Excel escribe los bloques semanales que
    cada mes necesita de verdad (sube el patch).
    Antes, transformarHojaMes solo reescribía las celdas que la
    plantilla de 2026 ya traía: un mes que en 2026 tenía 5 bloques
@@ -1388,20 +1403,16 @@
    solo evento: antes se repartían en cuadrícula y se estiraban
    para rellenar todo el día.
    Y el Excel descargado ya lleva las reglas (decisión de Sergio
-   10-dic, todo en la v0.9.11 en vez de dejarlo para la v0.11.0 (decisión 10-dic: todo en la v0.9.11)):
+   10-dic, todo en la v0.10.1 en vez de dejarlo para la v0.11.0):
    desplegables de persona, código y horas, colores por tipo que
    siguen al valor, formato condicional de solape/tramo inválido y
    saldo negativo, y las normas en la Leyenda (ver
-   reglas-export-v0101.js).
-   Esta versión NO lleva la puerta de seguridad (decisión de Sergio
-   10-dic: se pospone solo la puerta): el acceso sigue con el
-   cliente de Supabase, la clave anon y Realtime, como en la v0.9.10. */
-const VERSION = "0.9.11";
+   reglas-export-v0101.js). */
+const VERSION = "0.10.1";
 /* Novedades por versión para el cuadro que abre el número del pie:
    textos breves, del más reciente al más antiguo. */
 const NOVEDADES = [
-  { v:"0.9.11", lineas:[
-    "Esta versión trae todas las mejoras de la exportación y del calendario, pero la puerta de seguridad queda pospuesta: el acceso sigue como hasta ahora, sin cambios para el equipo.",
+  { v:"0.10.1", lineas:[
     "La exportación a Excel ya escribe en cada mes los bloques de semanas que necesita de verdad: antes, mayo de 2027 salía sin el día 31 (no tenía celdas) y marzo y noviembre salían con una semana de más. Ahora cualquier año sale bien.",
     "La exportación en JSON, el calendario para Outlook (.ics) y la importación de JSON ya estaban bien: no pierden ningún día.",
     "El Excel descargado ahora se abre en el mes que estás viendo en el programa, y las pestañas empiezan a la izquierda del todo para ver todos los meses.",
@@ -1410,6 +1421,12 @@ const NOVEDADES = [
     "Al añadir o cambiar un evento, ahora parpadea solo el evento, no el día entero: igual que al saltar desde «Últimos cambios» o desde la leyenda.",
     "Con dos o más eventos el mismo día, cada evento ocupa solo el espacio que necesita, apilado desde arriba: antes se repartían todo el día entre ellos y un permiso de una hora parecía ocupar el día entero.",
     "El Excel descargado ya lleva los desplegables, las validaciones y los colores: al apuntar una ausencia se elige la persona, el código y las horas de una lista, y cada tipo se ve con su color, igual que en el programa."
+  ]},
+  { v:"0.10.0", lineas:[
+    "La base ahora tiene puerta en el servidor: solo se entra con la contraseña de equipo; antes, cualquiera con la dirección de la base podía leer y escribir sin ella.",
+    "La primera vez que abras esta versión te pedirá la contraseña una vez más (aunque ya la tuvieras guardada); después, como siempre.",
+    "Los cambios de los compañeros ahora llegan cada ~30 segundos en vez de al instante; por lo demás, todo igual.",
+    "La importación de un JSON vuelve a funcionar (estaba rota desde que se pasó a la base compartida)."
   ]},
   { v:"0.9.10", lineas:[
     "El festivo del lunes 7 de diciembre de 2026 ahora se llama «Traslado del Día de la Constitución»: antes ponía «Día de la Constitución», que es el domingo 6. Solo cambia el nombre; ni días, ni horas, ni saldos cambian."
@@ -2271,7 +2288,7 @@ function renderCalendario(){
     if(state.quick && state.quick.f===f) cls.push("sel");
     /* v0.9.0: día dentro de la multiselección (Ctrl+clic). */
     if(state.selDias && state.selDias.has(f)) cls.push("sel-multi");
-    /* v0.9.11: el día con un cambio reciente ya NO pulsa la celda
+    /* v0.10.1: el día con un cambio reciente ya NO pulsa la celda
        (ver recalcularRecientes): solo pulsa la pastilla del evento
        cambiado (salto-ev, más abajo), como en el criterio v0.9.4.
        La celda solo pulsa como reserva si ese evento no tiene
@@ -2292,7 +2309,7 @@ function renderCalendario(){
     const coincideSalto = r => saltoEvento && r.p===saltoEvento.p && r.c===saltoEvento.c
       && (saltoEvento.hi==null || String(r.hi)===saltoEvento.hi)
       && (saltoEvento.hf==null || String(r.hf)===saltoEvento.hf);
-    /* v0.9.11: el evento cambió hace poco en este día (misma
+    /* v0.10.1: el evento cambió hace poco en este día (misma
        persona y mismo tipo que una fila de registro_cambios de la
        ventana de 24 h). Su pastilla pulsa con salto-ev. */
     const coincideReciente = r => regResaltar[f] && regResaltar[f][r.p+"|"+r.c];
@@ -2302,7 +2319,7 @@ function renderCalendario(){
        celda; la celda solo pulsa en festivos y en «Traslado por
        confirmar», que no tienen pastilla. */
     if(celdaPulsoLeyenda(f, dow, esEsteMes, regs)) cls.push("salto");
-    /* v0.9.11: con 2 o más eventos el mismo día, cada pastilla ocupa
+    /* v0.10.1: con 2 o más eventos el mismo día, cada pastilla ocupa
        solo su altura natural, apilada desde arriba, igual que con un
        solo evento (decisión de Sergio 10-dic). Antes la zona se
        repartía en cuadrícula (2–3 en horizontal, 4 en 2×2…) y las
@@ -2338,7 +2355,7 @@ function renderCalendario(){
       const txtAdelanto = esAdelanto ? " · Día de adelanto de "+r.o+": cuenta como vacaciones de "+r.o : "";
       chips += '<span class="mchip'+selB+selEv+(esAdelanto?" adelanto":"")+'" data-bp="'+r.p+'" data-bc="'+r.c+'" data-bhi="'+esc(r.hi)+'" data-bhf="'+esc(r.hf)+'" style="background:'+tt.color+'" title="'+esc(state.usuarios[r.p].nombre)+" · "+esc(tt.nombre)+" · "+esc(detalle)+txtAdelanto+' · Arrastra desde este evento para repetirlo en otros días"><span class="tipo-key">'+r.c+'</span><span class="mc-name">'+esc(nombreCorto(state.usuarios[r.p]))+'</span><span class="mc-det">'+esc(detalle)+"</span></span>";
     });
-    /* v0.9.11: reserva — el día tiene un cambio reciente pero
+    /* v0.10.1: reserva — el día tiene un cambio reciente pero
        ningún evento visible coincide con él (se borró o está
        filtrado): pulsa la celda, como en el criterio v0.9.4. */
     if(regResaltar[f] && !regs.some(coincideReciente)) cls.push("reciente");
@@ -3251,7 +3268,7 @@ async function exportarExcel(){
   relsXml.replace(/<Relationship[^>]*Target="([^"]+)"[^>]*Id="([^"]+)"/g, (m, t, id)=>{ relMap[id] = t; return m; });
   const hojaArchivo = {};
   wbXml.replace(/<sheet[^>]*name="([^"]+)"[^>]*r:id="([^"]+)"/g, (m, nombre, id)=>{ const t = relMap[id]; if(t) hojaArchivo[nombre] = "xl/" + t.replace(/^\/?xl\//, ""); return m; });
-  /* Reglas en la exportación (v0.9.11): el Excel descargado ya lleva
+  /* Reglas en la exportación (v0.10.1): el Excel descargado ya lleva
      los desplegables, las validaciones y los colores (ver
      reglas-export-v0101.js). Se añaden los dxf y el estilo en
      negrita a styles.xml; los índices se usan en las hojas de mes
@@ -3305,7 +3322,7 @@ async function exportarExcel(){
        lleva tabSelected="1" (la plantilla lo trae en noviembre). */
     xml = xml.replace(/(<sheetView[^>]*?) tabSelected="1"/g, '$1');
     if(mes-1 === state.mes) xml = xml.replace(/<sheetView /, '<sheetView tabSelected="1" ');
-    /* Reglas en la exportación (v0.9.11): desplegables, colores por
+    /* Reglas en la exportación (v0.10.1): desplegables, colores por
        tipo y formato condicional en la hoja de mes. */
     if(idxReglas) xml = aplicarReglasHojaMes(xml, ano, mes, festAno, idxReglas);
     zip.file(ruta, xml);
@@ -3358,7 +3375,7 @@ async function exportarExcel(){
       zip.file(rutaRM, xmlRM);
     }
   }
-  /* Reglas en la exportación (v0.9.11): Config (listas de horas),
+  /* Reglas en la exportación (v0.10.1): Config (listas de horas),
      Leyenda (nombre con acento y normas), Datos (solape y tramo
      inválido) y Resumen anual (saldo negativo). Va antes de
      recalcular las cadenas compartidas, para que el recuento de
@@ -6360,11 +6377,13 @@ function iniciarTour(){
 
 /* ================= DATOS COMPARTIDOS (Supabase) =================
    La v0.5.0 lee y guarda en el proyecto «vacaciones» de Supabase
-   (tablas personas, ausencias y festivos) mediante su API REST, con
-   la clave publicable (anon): es la clave pensada para aplicaciones
-   cliente y es la única que viaja en la página; la de servicio no se
-   usa nunca aquí. Sin cuentas ni contraseña: puede editar quien abra
-   la página, como en el Excel compartido.
+   (tablas personas, ausencias y festivos) mediante su API REST. Desde
+   la v0.10.0 ya no va directa: cada petición pasa por la función
+   «puerta-equipo» de Supabase, que comprueba la contraseña de equipo
+   en el servidor y usa la clave de servicio (que nunca viaja en la
+   página); la base tiene el RLS activado sin acceso para la clave
+   publicable, así que sin la contraseña no se lee ni se escribe nada.
+   La clave publicable ya no está en el HTML.
    Cómo se sincroniza: guardarUsuarios/guardarRegistros (los mismos
    puntos de guardado de siempre) programan una sincronización con
    medio segundo de espera, para agrupar los cambios seguidos (p. ej.
@@ -6389,7 +6408,21 @@ function iniciarTour(){
    1.000 (sbLeerPaginado), porque el servidor capa cada petición a
    ese número de filas. */
 const SB_URL = "https://fnowdkmigxjrzhmhnbkj.supabase.co";
-const SB_KEY = "sb_publishable_cUlMWa-rdlqd2M_D_mJIcQ_LblCrHTx";
+const SB_FN = SB_URL + "/functions/v1/puerta-equipo"; /* puerta en el servidor (v0.10.0): todas las peticiones van por aquí */
+/* Contraseña de equipo normalizada, guardada al acertar (localStorage):
+   la puerta la pide en cada petición. Sin ella no se lee ni se escribe. */
+const CLAVE_EQUIPO_KEY = "vacaciones-clave-v1";
+function claveEquipo(){
+  try{ return localStorage.getItem(CLAVE_EQUIPO_KEY) || ""; }catch(e){ return ""; }
+}
+/* La carga inicial solo se lanza una vez (al abrir con la contraseña
+   guardada, o al acertarla): sin contraseña no se puede cargar nada. */
+let sbCargaIniciada = false;
+function lanzarCargaInicial(){
+  if(sbCargaIniciada) return;
+  sbCargaIniciada = true;
+  cargarDatosCompartidos();
+}
 let sbReady = false;          /* true cuando la carga inicial ha terminado bien */
 let sbSyncTimer = null, sbSyncing = false, sbSyncPending = false;
 let sbUserIds = {};           /* _dbId de persona → huella JSON de lo último sincronizado */
@@ -6505,10 +6538,13 @@ function vaciarSyncPendiente(){
 async function sbReq(metodo, ruta, cuerpo, devolver){
   /* keepalive: la petición se completa aunque la página se cierre a
      mitad de guardado (p. ej. cambiar algo y cerrar enseguida). */
-  const opts = { method: metodo, keepalive: true, headers: { "apikey": SB_KEY, "Authorization": "Bearer "+SB_KEY, "Content-Type": "application/json" } };
+  /* v0.10.0: la petición va a la puerta, no directa a PostgREST: la
+     contraseña de equipo viaja en la cabecera y la función comprueba
+     en el servidor; keepalive como siempre (sobrevive al cierre). */
+  const opts = { method: metodo, keepalive: true, headers: { "x-team-password": claveEquipo(), "Content-Type": "application/json" } };
   if(cuerpo!==undefined) opts.body = JSON.stringify(cuerpo);
   if(devolver) opts.headers["Prefer"] = "return=representation";
-  const resp = await fetch(SB_URL+"/rest/v1/"+ruta, opts);
+  const resp = await fetch(SB_FN+"/"+ruta, opts);
   if(!resp.ok) throw new Error("Supabase respondió "+resp.status);
   return devolver ? resp.json() : null;
 }
@@ -6643,14 +6679,16 @@ function nuevoUUID(){
 async function sbReemplazarTodo(){
   state.usuarios.forEach(u=>{ if(!u._dbId) u._dbId = nuevoUUID(); });
   state.registros.forEach(r=>{ if(!r._id) r._id = nuevoUUID(); });
-  const personas = state.usuarios.map(u=> Object.assign({ id: u._dbId }, personaPayload(u)));
+  /* v0.10.0: la importación conserva regbase, orden y fecha de nacimiento
+     (antes el RPC no los reinsertaba y se perdían al importar). */
+  const personas = state.usuarios.map(u=> Object.assign({ id: u._dbId }, personaPayload(u), { regbase: u.regbase || null, orden: (u.orden!=null ? u.orden : null), fecha_nacimiento: u.fecha_nacimiento || null }));
   const ausencias = state.registros.map(r=> ausenciaPayload(r));
   const festPorAno = sbFestivosImport || DATA.festivos;
   const festivos = [];
   Object.keys(festPorAno).forEach(y=>{ (festPorAno[y]||[]).forEach(row=>{ festivos.push({fecha:row[0], nombre:row[1], tipo:row[2]}); }); });
-  const resp = await fetch(SB_URL+"/rest/v1/rpc/importar_datos", {
+  const resp = await fetch(SB_FN+"/rpc/importar_datos", {
     method: "POST",
-    headers: { "apikey": SB_KEY, "Authorization": "Bearer "+SB_KEY, "Content-Type": "application/json" },
+    headers: { "x-team-password": claveEquipo(), "Content-Type": "application/json" },
     body: JSON.stringify({ p_personas: personas, p_ausencias: ausencias, p_festivos: festivos })
   });
   if(!resp.ok) throw new Error("Supabase respondió "+resp.status);
@@ -6992,7 +7030,7 @@ document.addEventListener("visibilitychange", ()=>{
   if(document.visibilityState==="hidden"){ vaciarSyncPendiente(); return; }
   /* Al volver, si la base aún no había cargado se reintenta la
      conexión (y si se editó sin ella, la carga fusiona los cambios). */
-  if(!sbReady){ cargarDatosCompartidos(); return; }
+  if(!sbReady){ if(claveEquipo()) cargarDatosCompartidos(); return; }
   if(sbSyncing || sbSyncTimer || sbSyncPending) return;
   if(state.quick || state.userModal || state.brush || state.painting || state.paintPending) return;
   const pm = document.getElementById("pedirModal");
@@ -7021,15 +7059,17 @@ document.getElementById("btnSyncRetry").addEventListener("click", ()=>{
    carga que sigue la fusiona con la base y reintenta su guardado
    (o la sube tal cual, si es una importación). */
 restaurarPendientesLocal();
-cargarDatosCompartidos();
+/* v0.10.0: la carga inicial necesita la contraseña (la puerta la pide
+   en cada petición): solo se lanza si ya está guardada; si no, la
+   lanza desbloquear() al acertar la contraseña. */
+if(claveEquipo()) lanzarCargaInicial();
 
-/* ================= CAMBIOS EN VIVO (v0.7.0) =================
-   Suscripción a Supabase Realtime (postgres_changes) sobre las tres
-   tablas: cuando un compañero añade, cambia o borra algo, llega un
-   aviso en uno o dos segundos y el programa relee las tablas y
-   aplica lo nuevo sin recargar la página. Las tres tablas están en
-   la publicación supabase_realtime de la base (comprobado), así que
-   la suscripción recibe los cambios con la misma clave publicable.
+/* ================= CAMBIOS EN VIVO (v0.7.0, sondeo desde v0.10.0) =================
+   Desde la v0.10.0 ya no hay suscripción a Supabase Realtime: con el
+   RLS activado la clave publicable no ve las tablas, así que el
+   programa sondea cada 30 s (solo con la pestaña visible) el cambio
+   más reciente del registro; si hay uno nuevo, relee las tablas y
+   aplica lo nuevo sin recargar la página (senalCambioRemoto).
    Regla de oro: un cambio remoto NUNCA borra una edición local sin
    guardar. Lo que llega se fusiona por diferencias con el estado
    local (fusionarCambiosRemotos): lo nuevo entra, lo borrado por
@@ -7038,9 +7078,8 @@ cargarDatosCompartidos();
    otro lado, la copia local se conserva y sale un aviso visible;
    decide el usuario, no se sobrescribe en silencio. Los ecos de los
    guardados propios también llegan, pero al fusionarlos no difieren
-   de lo que ya hay en pantalla y no producen ningún efecto. Si el
-   cliente de Supabase no se ha podido cargar (sin CDN), el programa
-   sigue como hasta la v0.6.1: recarga al volver a la pestaña. */
+   de lo que ya hay en pantalla y no producen ningún efecto. Al volver
+   a la pestaña, la recarga de siempre sigue funcionando. */
 let rtTimer = null, rtProcesando = false, rtOtraVez = false;
 function mostrarRtBanner(txt){ const b = document.getElementById("rtBanner"); if(!b) return; const t = document.getElementById("rtBannerTxt"); if(t) t.textContent = txt; b.hidden = false; }
 function ocultarRtBanner(){ const b = document.getElementById("rtBanner"); if(b) b.hidden = true; }
@@ -7221,20 +7260,21 @@ function fusionarCambiosRemotos(personas, ausencias, festivos){
     mostrarRtBanner("Ojo: un compañero ha cambiado o borrado justo lo que estabas editando ("+avisos[0]+(avisos.length>1 ? " y "+(avisos.length-1)+" más" : "")+"). Tu copia se ha conservado tal cual: revísala antes de guardar, porque al guardar se impondrá lo tuyo.");
   }
 }
-/* Suscripción: un canal con las tres tablas. Si el cliente de
-   Supabase no está (CDN caído o bloqueado), no pasa nada: el
-   programa sigue funcionando como hasta la v0.6.1. */
-(function iniciarCambiosEnVivo(){
-  if(typeof supabase === "undefined" || !supabase.createClient) return;
+/* Sondeo de cambios en vivo (v0.10.0): cada 30 s se pregunta por el
+   cambio más reciente del registro; si hay uno nuevo, se procesa como
+   antes (senalCambioRemoto), con la misma fusión y la misma regla de
+   oro. Solo con la pestaña visible y la base ya cargada. */
+let sondeoUltimo = null, sondeoIniciado = false;
+async function sondearCambios(){
+  if(!sbReady || document.visibilityState!=="visible") return;
   try{
-    const cliente = supabase.createClient(SB_URL, SB_KEY);
-    cliente.channel("cambios-equipo")
-      .on("postgres_changes", { event: "*", schema: "public", table: "personas" }, senalCambioRemoto)
-      .on("postgres_changes", { event: "*", schema: "public", table: "ausencias" }, senalCambioRemoto)
-      .on("postgres_changes", { event: "*", schema: "public", table: "festivos" }, senalCambioRemoto)
-      .subscribe();
-  }catch(e){ /* sin cambios en vivo: queda el comportamiento anterior */ }
-})();
+    const filas = await sbReq("GET", "registro_cambios?select=creado_en&order=creado_en.desc&limit=1", undefined, true);
+    const ultimo = (Array.isArray(filas) && filas[0]) ? filas[0].creado_en : null;
+    if(!sondeoIniciado){ sondeoIniciado = true; sondeoUltimo = ultimo; return; }
+    if(ultimo!==sondeoUltimo){ sondeoUltimo = ultimo; senalCambioRemoto(); }
+  }catch(e){ /* un fallo puntual se ignora: el siguiente sondeo, la recarga al volver a la pestaña o el siguiente guardado dejan los datos al día */ }
+}
+setInterval(sondearCambios, 30000);
 
 /* ================= REGISTRO DE CAMBIOS (v0.8.0) =================
    La tabla registro_cambios de la base guarda una fila por cada día
@@ -7455,27 +7495,29 @@ function pintarUltimosCambios(grupos, parpadear){
 /* ================= ACCESO CON CONTRASEÑA DE EQUIPO =================
    Pantalla previa al programa: sin la contraseña de equipo no se ve
    ni se puede usar (la capa de bloqueo es opaca, tapa todo y el
-   contenido queda inerte). En el código solo viaja el HASH SHA-256
-   de la contraseña, nunca la contraseña en claro. La entrada se
-   normaliza (minúsculas, espacios de más fuera) antes de calcular
-   su hash, para que dictarla y teclearla sea indulgente. Al acertar
-   se guarda el propio hash en este navegador (localStorage) y no se
-   vuelve a pedir en este dispositivo. Es un freno para curiosos, no
-   un candado total: la base compartida sigue abierta con la clave
-   publishable, como está decidido (enlace restringido en
-   SharePoint); el cierre total exigiría cuentas por persona + RLS. */
+   contenido queda inerte). Desde la v0.10.0 la contraseña ya no es
+   solo un freno visual: cada petición a la base pasa por la función
+   «puerta-equipo», que la comprueba en el servidor; sin ella no se
+   lee ni se escribe nada. En el código sigue viajando solo el HASH
+   SHA-256 (para comprobar el acierto sin red, al abrir), nunca la
+   contraseña en claro; la contraseña normalizada se guarda en este
+   navegador (localStorage) al acertar, para las peticiones, y no se
+   vuelve a pedir en este dispositivo. La entrada se normaliza
+   (minúsculas, espacios de más fuera) antes de calcular su hash,
+   para que dictarla y teclearla sea indulgente. Quien actualice
+   desde una versión anterior tendrá que escribirla una vez más,
+   porque antes solo se guardaba el hash. */
 (function(){
   var HASH = "63fd4fbd725711098d01cd6d088567c6d2f50fcb1a59a1569ee1944babe15151";
-  var CLAVE = "vacaciones-acceso-v1";
   var lock = document.getElementById("gateLock");
   var wrap = document.querySelector(".wrap");
-  function guardado(){ try{ return localStorage.getItem(CLAVE); }catch(e){ return null; } }
   function desbloquear(){
     if(lock) lock.remove();
     if(wrap) wrap.removeAttribute("inert");
     document.body.style.overflow = "";
+    lanzarCargaInicial();
   }
-  if(guardado()===HASH){ desbloquear(); return; }
+  if(claveEquipo()){ desbloquear(); return; }
   document.body.style.overflow = "hidden";
   if(wrap) wrap.setAttribute("inert", "");
   /* SHA-256 en JS puro, solo como respaldo si crypto.subtle no está
@@ -7553,7 +7595,10 @@ function pintarUltimosCambios(grupos, parpadear){
     var normalizada = (inp.value||"").trim().toLowerCase().replace(/\s+/g, " ");
     sha256Hex(normalizada).then(function(h){
       if(h===HASH){
-        try{ localStorage.setItem(CLAVE, HASH); }catch(e){}
+        try{
+          localStorage.setItem(CLAVE_EQUIPO_KEY, normalizada);
+          localStorage.removeItem("vacaciones-acceso-v1");
+        }catch(e){}
         desbloquear();
       } else {
         err.hidden = false;
