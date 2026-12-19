@@ -1408,10 +1408,11 @@
    siguen al valor, formato condicional de solape/tramo inválido y
    saldo negativo, y las normas en la Leyenda (ver
    reglas-export-v0101.js). */
-const VERSION = "0.11.3.1";
+const VERSION = "0.11.3.2";
 /* Novedades por versión para el cuadro que abre el número del pie:
    textos breves, del más reciente al más antiguo. */
 const NOVEDADES = [
+  { v:"0.11.3.2", lineas:["Corrección de cálculo."]},
   { v:"0.11.3.1", lineas:["Mejoras visuales."]},
   { v:"0.11.3", lineas:["Mejoras visuales."]},
   { v:"0.11.2", lineas:["Corrección de acceso."]},
@@ -7684,6 +7685,7 @@ function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"
 function fechaBonita(iso){const d=new Date(iso+"T12:00:00");const t=d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric"});return t.charAt(0).toUpperCase()+t.slice(1)}
 function fechaCorta(iso){const d=new Date(iso+"T12:00:00");return d.toLocaleDateString("es-ES",{day:"2-digit",month:"short"})+" "+iso.slice(0,4)}
 function claseSaldo(s){return s==null?"":(s<0?" fich-neg":" fich-pos")}
+function segAHora(s){if(s==null)return"";return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":")}
 function horaCelda(t){if(!t)return '<span class="fich-vacio">—</span>';const est=t.split(":").length<3;return `<span class="fich-hora${est?" fich-est":""}"${est?' title="Hora estimada"':""}>${t}${est?'<i class="fich-punto" aria-label="estimada"></i>':""}</span>`}
 function inyectarEstilos(){
  if($("#fich-estilos"))return;
@@ -7793,6 +7795,7 @@ function render(){
  </div>`).join("")}
  </div>
  <div class="fich-form">
+  <div class="campo"><label for="fObjetivo">Objetivo del día</label><input type="time" lang="es" step="1" id="fObjetivo" value="${segAHora(f.objetivo_ajustado)}" aria-label="Objetivo ajustado del día" ${esFinde?"disabled":""}><div class="fich-leyenda" style="margin-top:4px">Vacío = objetivo normal (${fmt(objetivo({...f,objetivo_ajustado:null})).replace("+","")}). Pon otro solo en salidas autorizadas, p. ej. comida de empresa.</div></div>
   <div class="campo"><label for="fTipo">Tipo de salida</label><select id="fTipo"><option value="">—</option>${[["M","M · Médico"],["C","C · Visita clientes"],["T","T · Teletrabajo"],["P","P · Permiso"]].map(([v,t])=>`<option value="${v}" ${f.tipo_salida===v?"selected":""}>${t}</option>`).join("")}</select></div>
   <div class="campo obs"><label for="fObs">Observaciones</label><input id="fObs" value="${esc(f.observaciones||"")}"></div>
   <button class="btn small" id="fGuardar">Guardar día</button>
@@ -7807,7 +7810,8 @@ function render(){
    if(b.dataset.fichar==="entrada"&&!f.salida){const obj=objetivo(f);const d=new Date(f.fecha+"T12:00:00");const comida=(d.getDay()===5||d.getMonth()===6||d.getMonth()===7)?0:3600;const s=seg(f.entrada)+obj+comida;f.salida=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");}
    await guardar(f);});
  sec.querySelectorAll("[data-ajuste]").forEach(b=>b.onclick=async()=>{const[k,delta]=b.dataset.ajuste.split("|");if(!f[k])return;const s=seg(f[k])+Number(delta);f[k]=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");await guardar(f);});
- $("#fGuardar").onclick=async()=>{f.tipo_salida=$("#fTipo").value||null;f.observaciones=$("#fObs").value||null;await guardar(f);};
+ $("#fGuardar").onclick=async()=>{f.tipo_salida=$("#fTipo").value||null;f.observaciones=$("#fObs").value||null;f.objetivo_ajustado=$("#fObjetivo").value?seg($("#fObjetivo").value):null;await guardar(f);};
+ const fo=$("#fObjetivo"); if(fo)fo.onchange=async()=>{f.objetivo_ajustado=fo.value?seg(fo.value):null;await guardar(f);};
  $("#fExcel").onclick=descargar;
  const abrirDia=fecha=>{diaSel=fecha;render();const ed=$("#fEditor");if(ed)ed.scrollIntoView({behavior:"smooth",block:"start"});};
  sec.querySelectorAll("[data-dia]").forEach(el=>{el.onclick=e=>{e.stopPropagation();abrirDia(el.dataset.dia);};el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();abrirDia(el.dataset.dia);}};});
