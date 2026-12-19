@@ -1408,10 +1408,11 @@
    siguen al valor, formato condicional de solape/tramo inválido y
    saldo negativo, y las normas en la Leyenda (ver
    reglas-export-v0101.js). */
-const VERSION = "0.11.1";
+const VERSION = "0.11.2";
 /* Novedades por versión para el cuadro que abre el número del pie:
    textos breves, del más reciente al más antiguo. */
 const NOVEDADES = [
+  { v:"0.11.2", lineas:["Corrección de acceso."]},
   { v:"0.11.1", lineas:["Corrección de un bloqueo al abrir el programa."]},
   { v:"0.11.0", lineas:["Mejoras internas."]},
   { v:"0.10.1", lineas:[
@@ -7630,7 +7631,7 @@ const $=s=>document.querySelector(s);
 function claveP(){try{return localStorage.getItem(KEY)||""}catch(e){return""}}
 async function req(metodo,ruta,cuerpo){
  const r=await fetch(SB_FN+"/"+ruta,{method:metodo,headers:{"x-team-password":claveEquipo(),"x-personal-password":claveP(),"Content-Type":"application/json","Prefer":"return=representation"},body:cuerpo?JSON.stringify(cuerpo):undefined});
- if(!r.ok)throw new Error("servidor "+r.status); return r.status===204?null:r.json();
+ if(!r.ok){let e="";try{e=(await r.json()).error||""}catch(_){}throw new Error(e||("servidor "+r.status));} return r.status===204?null:r.json();
 }
 function seg(t){if(!t)return null;const p=t.split(":").map(Number);return p[0]*3600+p[1]*60+(p[2]||0)}
 function fmt(s){if(s==null)return"—";const a=Math.abs(s);return (s<0?"−":"+")+Math.floor(a/3600)+":"+String(Math.floor(a%3600/60)).padStart(2,"0")+":"+String(a%60).padStart(2,"0")}
@@ -7734,14 +7735,14 @@ function descargar(){
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([xml],{type:"application/vnd.ms-excel"}));a.download="registro-horario.xls";a.click();
 }
 async function activar(){
- if(!claveP()){const k=prompt("Clave personal");if(!k)return;localStorage.setItem(KEY,k.trim());}
+ if(!claveP()){const k=prompt("Clave personal");if(!k)return;localStorage.setItem(KEY,k.trim().toLowerCase().replace(/\s+/g,""));}
  try{
   const r=await req("POST","fichajes-login",{}); usuario=r.usuario_id;
   const nav=$("nav.tabs"); const b=document.createElement("button");b.role="tab";b.dataset.view="fichajes";b.textContent="Fichajes";nav.appendChild(b);
   const sec=document.createElement("section");sec.className="view";sec.id="view-fichajes";document.querySelector(".wrap").appendChild(sec);
   b.onclick=()=>{document.querySelectorAll("nav.tabs button").forEach(x=>x.setAttribute("aria-selected",x===b?"true":"false"));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x===sec));cargar();};
   await cargar();
- }catch(e){localStorage.removeItem(KEY);alert("Clave personal no válida.");}
+ }catch(e){if(e.message==="equipo"){try{localStorage.removeItem("vacaciones-clave-v1")}catch(_){}alert("La contraseña de equipo guardada no es válida. Recarga la página y vuelve a meterla; después abre #fichajes.");}else if(e.message==="personal"){localStorage.removeItem(KEY);alert("Clave personal no válida.");}else{alert("Clave aceptada, pero no se pudieron cargar los fichajes ("+e.message+").");}}
 }
 if(location.hash==="#fichajes"||claveP())window.addEventListener("load",()=>setTimeout(activar,500));
 })();
