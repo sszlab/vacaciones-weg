@@ -1408,10 +1408,11 @@
    siguen al valor, formato condicional de solape/tramo inválido y
    saldo negativo, y las normas en la Leyenda (ver
    reglas-export-v0101.js). */
-const VERSION = "0.11.2";
+const VERSION = "0.11.3";
 /* Novedades por versión para el cuadro que abre el número del pie:
    textos breves, del más reciente al más antiguo. */
 const NOVEDADES = [
+  { v:"0.11.3", lineas:["Mejoras visuales."]},
   { v:"0.11.2", lineas:["Corrección de acceso."]},
   { v:"0.11.1", lineas:["Corrección de un bloqueo al abrir el programa."]},
   { v:"0.11.0", lineas:["Mejoras internas."]},
@@ -7678,27 +7679,105 @@ async function sincronizarAusencia(f){
  const ex=er.ok?await er.json():[]; if(ex.length)return;
  await fetch(SB_FN+"/ausencias",{method:"POST",headers:cab,body:JSON.stringify([{persona_id:pid,fecha:f.fecha,tipo:f.tipo_salida,dia_completo:false,hora_inicio:ini,hora_fin:fin,horas:Math.round((seg(fin)-seg(ini))/36)/100}])});
 }
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function fechaBonita(iso){const d=new Date(iso+"T12:00:00");const t=d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric"});return t.charAt(0).toUpperCase()+t.slice(1)}
+function fechaCorta(iso){const d=new Date(iso+"T12:00:00");return d.toLocaleDateString("es-ES",{day:"2-digit",month:"short"})+" "+iso.slice(0,4)}
+function claseSaldo(s){return s==null?"":(s<0?" fich-neg":" fich-pos")}
+function horaCelda(t){if(!t)return '<span class="fich-vacio">—</span>';const est=t.split(":").length<3;return `<span class="fich-hora${est?" fich-est":""}"${est?' title="Hora estimada"':""}>${t}${est?'<i class="fich-punto" aria-label="estimada"></i>':""}</span>`}
+function inyectarEstilos(){
+ if($("#fich-estilos"))return;
+ const st=document.createElement("style");st.id="fich-estilos";st.textContent=`
+ #view-fichajes .fich-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+ #view-fichajes .fich-head h2{margin:0;font-size:clamp(20px,3vw,26px);font-weight:800;letter-spacing:-.01em}
+ #view-fichajes .fich-sub{margin:3px 0 0;color:var(--muted);font-size:13.5px;}
+ #view-fichajes .fich-aviso{display:flex;gap:10px;align-items:center;background:var(--danger-bg);border:1px solid var(--danger);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:13.5px;font-weight:600}
+ #view-fichajes .kpi .k-num.fich-pos,#view-fichajes td.fich-pos{color:var(--accent-strong)}
+ #view-fichajes .kpi .k-num.fich-neg,#view-fichajes td.fich-neg{color:var(--danger)}
+ #view-fichajes .fich-card{margin-bottom:14px}
+ #view-fichajes .fich-card>h3{margin:0 0 4px;font-size:16.5px}
+ #view-fichajes .fich-card>.sub{margin-bottom:14px}
+ .fich-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+ @media (max-width:900px){.fich-grid{grid-template-columns:repeat(2,1fr)}}
+ @media (max-width:520px){.fich-grid{grid-template-columns:1fr 1fr;gap:9px}}
+ .fich-tile{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:13px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+ .fich-tile.principal{border-color:var(--accent);background:var(--accent-soft)}
+ .fich-tile .fich-etiqueta{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+ .fich-tile .fich-valor{font-family:"Archivo",sans-serif;font-size:clamp(21px,3vw,27px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+ .fich-tile .fich-valor .fich-vacio{color:var(--faint)}
+ .fich-est{color:var(--muted)}
+ .fich-punto{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--faint);margin-left:6px;vertical-align:middle}
+ .fich-tile .btn{width:100%;padding:9px 12px;font-size:13.5px}
+ .fich-ajustes{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line-strong);border-radius:9px;overflow:hidden;background:var(--surface)}
+ .fich-ajustes button{border:0;border-right:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;padding:6px 0;min-height:2rem;cursor:pointer;font-variant-numeric:tabular-nums}
+ .fich-ajustes button:last-child{border-right:0}
+ .fich-ajustes button:hover{background:var(--accent-soft);color:var(--accent-strong)}
+ .fich-form{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:14px}
+ .fich-form .campo{margin:0}
+ .fich-form label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+ .fich-form select,.fich-form input{font:inherit;padding:8px 10px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--ink)}
+ .fich-form .campo.obs{flex:1 1 220px}
+ .fich-form .campo.obs input{width:100%}
+ .fich-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+ @media (max-width:900px){.fich-cols{grid-template-columns:1fr}}
+ .fich-tabla-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .fich-tabla{width:100%;border-collapse:collapse}
+ .fich-tabla th,.fich-tabla td{padding:8px;border-bottom:1px solid var(--line);font-size:13.5px;text-align:left;vertical-align:middle;white-space:nowrap}
+ .fich-tabla th{color:var(--muted);font-size:12px;font-weight:600}
+ .fich-tabla td.num,.fich-tabla th.num{text-align:right;font-variant-numeric:tabular-nums}
+ .fich-tabla tbody tr:hover{background:var(--surface2)}
+ .fich-tabla tbody tr:last-child td{border-bottom:0}
+ .fich-barra{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+ .fich-barra .bar{flex:1 1 auto;min-width:60px}
+ .fich-barra .bar i.neg{background:var(--danger)}
+ .fich-evol{width:100%;height:auto;display:block}
+ #view-fichajes button:disabled{opacity:.45;cursor:not-allowed}
+ @media (max-width:640px){.fich-tabla .col-obj{display:none}}
+ .fich-leyenda{font-size:12.5px;color:var(--faint);margin-top:10px}
+ #fStatsUsuarios .fich-cols{margin-top:12px}
+ `;
+ document.head.appendChild(st);
+}
 function render(){
  const sec=$("#view-fichajes"); if(!sec)return;
+ inyectarEstilos();
  const hoy=hoyISO(), f=filas.find(x=>x.fecha===hoy)||{fecha:hoy};
  const c=calc(f), ano=hoy.slice(0,4);
  let bolsa=0; filas.filter(x=>x.fecha.startsWith(ano)).forEach(x=>{const cc=calc(x);if(cc.saldo!=null)bolsa+=cc.saldo});
+ const con=filas.map(x=>({f:x,c:calc(x)})).filter(x=>x.c.saldo!=null);
+ const media=con.length?Math.round(con.reduce((a,x)=>a+x.c.saldo,0)/con.length):null;
  const ayer=filas.filter(x=>x.fecha<hoy).slice(-1)[0];
  const incompleto=ayer&&(!ayer.entrada||!ayer.salida);
- sec.innerHTML=`<div class="card"><h2 class="sec">Fichajes</h2>
- ${incompleto?`<p role="alert">El último día fichado (${ayer.fecha}) quedó incompleto.</p>`:""}
- <p>Hoy ${hoy} · Saldo del día <strong>${fmt(c.saldo)}</strong> · Bolsa ${ano} <strong>${fmt(bolsa)}</strong></p>
- <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
- ${[["entrada","Entrada"],["salida","Salida"],["salida_comida","Salida comida"],["regreso_comida","Regreso comida"],["salida_cafe","Salida café"],["regreso_cafe","Regreso café"]].map(([k,t])=>`<div><button class="btn" data-fichar="${k}">${t}</button><div>${f[k]||"—"} ${f[k]&&f[k].split(":").length<3?"· estimada":""}</div><button data-ajuste="${k}|-300">−5</button><button data-ajuste="${k}|-60">−1</button><button data-ajuste="${k}|60">+1</button><button data-ajuste="${k}|300">+5</button></div>`).join("")}
+ const esFinde=[0,6].includes(new Date(hoy+"T12:00:00").getDay())||festivosF.has(hoy);
+ const tiles=[["entrada","Entrada",1],["salida","Salida",1],["salida_comida","Salida comida",0],["regreso_comida","Regreso comida",0],["salida_cafe","Salida café",0],["regreso_cafe","Regreso café",0]];
+ sec.innerHTML=`
+ <div class="fich-head"><div><h2>Fichajes</h2><p class="fich-sub">${fechaBonita(hoy)}</p></div>
+ <button class="btn ghost small" id="fExcel">Descargar Excel</button></div>
+ ${incompleto?`<p class="fich-aviso" role="alert">El último día fichado (${fechaCorta(ayer.fecha)}) quedó incompleto.</p>`:""}
+ <div class="kpis">
+  <div class="card kpi"><div class="k-label">Bolsa ${ano}</div><div class="k-num${claseSaldo(bolsa)}">${fmt(bolsa)}</div></div>
+  <div class="card kpi"><div class="k-label">Saldo de hoy</div><div class="k-num${claseSaldo(c.saldo)}">${fmt(c.saldo)}</div></div>
+  <div class="card kpi"><div class="k-label">Saldo medio por día</div><div class="k-num${claseSaldo(media)}">${fmt(media)}</div></div>
+  <div class="card kpi"><div class="k-label">Días fichados</div><div class="k-num">${con.length}</div></div>
  </div>
- <p><label>Tipo salida <select id="fTipo"><option value="">—</option>${["M","C","T","P"].map(x=>`<option ${f.tipo_salida===x?"selected":""}>${x}</option>`).join("")}</select></label>
- <label>Observaciones <input id="fObs" value="${(f.observaciones||"").replace(/"/g,"&quot;")}"></label>
- <button class="btn small" id="fGuardar">Guardar día</button>
- <button class="btn ghost small" id="fExcel">Descargar Excel</button></p>
+ <div class="card fich-card"><h3>Hoy</h3><p class="sub">${esFinde?"Día no laborable: no se pueden poner fichajes.":"Pulsa para fichar la hora exacta; puedes corregirla después con los ajustes de minutos."}</p>
+ <div class="fich-grid">
+ ${tiles.map(([k,t,principal])=>`<div class="fich-tile${principal?" principal":""}">
+   <div class="fich-etiqueta">${t}</div>
+   <div class="fich-valor">${horaCelda(f[k])}</div>
+   <button class="btn${principal?"":" ghost"}" data-fichar="${k}" ${esFinde?"disabled":""}>${f[k]?"Actualizar":"Fichar ahora"}</button>
+   <div class="fich-ajustes" role="group" aria-label="Ajustar ${t} en minutos">${[-300,-60,60,300].map(d=>`<button data-ajuste="${k}|${d}" ${esFinde||!f[k]?"disabled":""}>${d<0?"−":"+"}${Math.abs(d/60)}</button>`).join("")}</div>
+ </div>`).join("")}
+ </div>
+ <div class="fich-form">
+  <div class="campo"><label for="fTipo">Tipo de salida</label><select id="fTipo"><option value="">—</option>${[["M","M · Médico"],["C","C · Visita clientes"],["T","T · Teletrabajo"],["P","P · Permiso"]].map(([v,t])=>`<option value="${v}" ${f.tipo_salida===v?"selected":""}>${t}</option>`).join("")}</select></div>
+  <div class="campo obs"><label for="fObs">Observaciones</label><input id="fObs" value="${esc(f.observaciones||"")}"></div>
+  <button class="btn small" id="fGuardar">Guardar día</button>
+ </div></div>
  <div id="fStats"></div>
- <table class="utable"><thead><tr><th>Fecha</th><th>Entrada</th><th>Salida</th><th>Horas</th><th>Objetivo</th><th>Saldo</th><th>Bolsa</th></tr></thead><tbody>
- ${(()=>{let b=0;return filas.map(x=>{const cc=calc(x);if(cc.saldo!=null&&x.fecha.startsWith(ano))b+=cc.saldo;return `<tr><td>${x.fecha}</td><td>${x.entrada||""}</td><td>${x.salida||""}</td><td>${fmt(cc.horas)}</td><td>${fmt(cc.objetivo)}</td><td>${fmt(cc.saldo)}</td><td>${fmt(b)}</td></tr>`}).join("")})()}
- </tbody></table></div>`;
+ <div class="card fich-card"><h3>Historial</h3><p class="sub">Horas sin segundos, con punto, son estimadas.</p>
+ <div class="fich-tabla-wrap"><table class="fich-tabla"><thead><tr><th>Fecha</th><th class="num">Entrada</th><th class="num">Salida</th><th class="num">Horas</th><th class="num col-obj">Objetivo</th><th class="num">Saldo</th><th class="num">Bolsa</th></tr></thead><tbody>
+ ${(()=>{let b=0;const filasHtml=filas.map(x=>{const cc=calc(x);if(cc.saldo!=null&&x.fecha.startsWith(ano))b+=cc.saldo;return `<tr><td>${fechaCorta(x.fecha)}</td><td class="num">${horaCelda(x.entrada)}</td><td class="num">${horaCelda(x.salida)}</td><td class="num">${fmt(cc.horas)}</td><td class="num col-obj">${fmt(cc.objetivo)}</td><td class="num${claseSaldo(cc.saldo)}">${fmt(cc.saldo)}</td><td class="num${claseSaldo(b)}">${fmt(b)}</td></tr>`});return filasHtml.reverse().join("")})()}
+ </tbody></table></div></div>`;
  sec.querySelectorAll("[data-fichar]").forEach(b=>b.onclick=async()=>{f[b.dataset.fichar]=horaAhora();
    if(b.dataset.fichar==="entrada"&&!f.salida){const obj=objetivo(f);const d=new Date(f.fecha+"T12:00:00");const comida=(d.getDay()===5||d.getMonth()===6||d.getMonth()===7)?0:3600;const s=seg(f.entrada)+obj+comida;f.salida=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");}
    await guardar(f);});
@@ -7709,6 +7788,7 @@ function render(){
 }
 function stats(){
  const el=$("#fStats"); if(!el)return;
+ inyectarEstilos();
  const con=filas.map(x=>({f:x,c:calc(x)})).filter(x=>x.c.saldo!=null);
  const media=con.length?Math.round(con.reduce((a,x)=>a+x.c.saldo,0)/con.length):null;
  const est=filas.flatMap(x=>[x.entrada,x.salida,x.salida_comida,x.regreso_comida,x.salida_cafe,x.regreso_cafe]).filter(Boolean);
@@ -7717,15 +7797,30 @@ function stats(){
  const porMes={},porSemana={}; let acum=0; const evol=[];
  con.forEach(x=>{acum+=x.c.saldo;porMes[x.f.fecha.slice(0,7)]=(porMes[x.f.fecha.slice(0,7)]||0)+x.c.saldo;
   const d=new Date(x.f.fecha+"T12:00:00");const lun=new Date(d);lun.setDate(d.getDate()-((d.getDay()+6)%7));
-  const k=lun.toISOString().slice(0,10);porSemana[k]=(porSemana[k]||0)+x.c.saldo;evol.push([x.f.fecha,acum]);});
- const tabla=(obj,titulo)=>`<h3>${titulo}</h3><table class="utable"><tbody>${Object.entries(obj).sort().map(([k,v])=>`<tr><td>${k}</td><td>${fmt(v)}</td></tr>`).join("")}</tbody></table>`;
- const html=`<p>Estadísticas: días fichados ${con.length} · saldo medio ${fmt(media)} · entrada media ${mediaHora("entrada")} · salida media ${mediaHora("salida")} · horas estimadas ${pct}% · bolsa acumulada ${fmt(acum)}</p>`
-  +tabla(porSemana,"Bolsa por semana (lunes)")+tabla(porMes,"Bolsa por mes")
-  +`<h3>Evolución de la bolsa</h3><p>${evol.map(([f,v])=>f.slice(5)+" "+fmt(v)).join(" · ")}</p>`;
+  const k=lun.getFullYear()+"-"+String(lun.getMonth()+1).padStart(2,"0")+"-"+String(lun.getDate()).padStart(2,"0");porSemana[k]=(porSemana[k]||0)+x.c.saldo;evol.push([x.f.fecha,acum]);});
+ const tablaBarras=(obj,titulo,etiqueta)=>{
+  const entradas=Object.entries(obj).sort();const max=Math.max(1,...entradas.map(([,v])=>Math.abs(v)));
+  return `<div class="card fich-card"><h3>${titulo}</h3><div class="fich-tabla-wrap"><table class="fich-tabla"><tbody>${entradas.map(([k,v])=>`<tr><td>${etiqueta(k)}</td><td class="num"><span class="fich-barra"><span class="bar"><i class="${v<0?"neg":""}" style="width:${Math.round(100*Math.abs(v)/max)}%"></i></span><span class="${claseSaldo(v).trim()}">${fmt(v)}</span></span></td></tr>`).join("")}</tbody></table></div></div>`;};
+ const nombreMes=k=>{const d=new Date(k+"-15T12:00:00");const s=d.toLocaleDateString("es-ES",{month:"long",year:"numeric"});return s.charAt(0).toUpperCase()+s.slice(1)};
+ let grafico="";
+ if(evol.length>1){
+  const W=720,H=190,P=14,vals=evol.map(e=>e[1]),min=Math.min(0,...vals),max=Math.max(0,...vals),rango=(max-min)||1;
+  const px=i=>P+i*(W-2*P)/(evol.length-1), py=v=>H-P-((v-min)/rango)*(H-2*P);
+  const puntos=evol.map((e,i)=>px(i).toFixed(1)+","+py(e[1]).toFixed(1)).join(" ");
+  grafico=`<div class="card fich-card"><h3>Evolución de la bolsa</h3><p class="sub">Bolsa acumulada tras cada día fichado. Último valor: <strong>${fmt(acum)}</strong>.</p>
+  <svg class="fich-evol" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución de la bolsa acumulada hasta ${fmt(acum)}">
+  <polygon points="${P},${py(0).toFixed(1)} ${puntos} ${(W-P)},${py(0).toFixed(1)}" fill="var(--accent-soft)"/>
+  <line x1="${P}" x2="${W-P}" y1="${py(0).toFixed(1)}" y2="${py(0).toFixed(1)}" stroke="var(--line-strong)" stroke-width="1"/>
+  <polyline points="${puntos}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="${px(evol.length-1).toFixed(1)}" cy="${py(acum).toFixed(1)}" r="4.5" fill="var(--accent)"/>
+  </svg><p class="fich-leyenda">${fechaCorta(evol[0][0])} → ${fechaCorta(evol[evol.length-1][0])}</p></div>`;
+ }
+ const html=`<div class="fich-cols">${tablaBarras(porSemana,"Bolsa por semana",k=>"Semana del "+fechaCorta(k))}${tablaBarras(porMes,"Bolsa por mes",nombreMes)}</div>`+grafico
+  +`<p class="fich-leyenda">Entrada media ${mediaHora("entrada")} · Salida media ${mediaHora("salida")} · Saldo medio ${fmt(media)} · Horas estimadas ${pct}%</p>`;
  el.innerHTML=html;
  let card=$("#fStatsUsuarios");
  if(!card){card=document.createElement("div");card.className="card";card.id="fStatsUsuarios";const u=$("#view-usuarios");if(u)u.appendChild(card);}
- if(card)card.innerHTML=`<h2 class="sec">Mis fichajes</h2>`+html;
+ if(card)card.innerHTML=`<h2 class="sec">Mis fichajes</h2><p class="sub">Días fichados ${con.length} · Bolsa acumulada <strong>${fmt(acum)}</strong> · Entrada media ${mediaHora("entrada")} · Salida media ${mediaHora("salida")}</p>`+html;
 }
 function descargar(){
  const rows=[["Fecha","Entrada","Salida","Salida comida","Regreso comida","Salida café","Regreso café","Horas","Objetivo","Saldo","Observaciones"],
