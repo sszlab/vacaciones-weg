@@ -1408,10 +1408,11 @@
    siguen al valor, formato condicional de solape/tramo inválido y
    saldo negativo, y las normas en la Leyenda (ver
    reglas-export-v0101.js). */
-const VERSION = "0.11.3.4";
+const VERSION = "0.11.3.5";
 /* Novedades por versión para el cuadro que abre el número del pie:
    textos breves, del más reciente al más antiguo. */
 const NOVEDADES = [
+  { v:"0.11.3.5", lineas:["Mejoras visuales."]},
   { v:"0.11.3.4", lineas:["Mejoras visuales."]},
   { v:"0.11.3.3", lineas:["Mejoras visuales."]},
   { v:"0.11.3.2", lineas:["Corrección de cálculo."]},
@@ -7640,23 +7641,32 @@ async function req(metodo,ruta,cuerpo){
 }
 function seg(t){if(!t)return null;const p=t.split(":").map(Number);return p[0]*3600+p[1]*60+(p[2]||0)}
 function fmt(s){if(s==null)return"—";const a=Math.abs(s);return (s<0?"−":"+")+Math.floor(a/3600)+":"+String(Math.floor(a%3600/60)).padStart(2,"0")+":"+String(a%60).padStart(2,"0")}
+/* Horarios de fichajes por fecha de vigencia. Si el horario cambia el año
+   que viene, se AÑADE una entrada con su "desde" (p. ej. "2027-01-01") y
+   los días anteriores siguen con el horario que tenían: ni el objetivo ni
+   los colores se recalculan hacia atrás. Aún sin confirmar: solo vigente. */
+const HORARIOS_FICHAJES=[
+ {desde:"0000-01-01",entrada:"08:00:00",objetivoLJ:29700,objetivoV:25200,objetivoVerano:27000,
+  comidaSalida:"13:30:00",comidaEntrada:"14:30:00",comidaDefecto:3600,cafeSinRecuperar:1200}
+];
+function horarioF(fecha){let h=HORARIOS_FICHAJES[0];for(const x of HORARIOS_FICHAJES)if(fecha>=x.desde)h=x;return h}
 function objetivo(f,ausencia){
- const d=new Date(f.fecha+"T12:00:00"),dow=d.getDay();
+ const d=new Date(f.fecha+"T12:00:00"),dow=d.getDay(),h=horarioF(f.fecha);
  if(dow===0||dow===6||festivosF.has(f.fecha))return 0;
  if(["V","B"].includes(ausencia)||f.ausencia)return 0;
  if(f.objetivo_ajustado!=null)return f.objetivo_ajustado;
- if(d.getMonth()===6||d.getMonth()===7)return 27000;
- return dow===5?25200:29700;
+ if(d.getMonth()===6||d.getMonth()===7)return h.objetivoVerano;
+ return dow===5?h.objetivoV:h.objetivoLJ;
 }
 function calc(f,ausencia){
  const e=seg(f.entrada),s=seg(f.salida); if(e==null||s==null)return{horas:null,saldo:null,objetivo:objetivo(f,ausencia)};
- const d=new Date(f.fecha+"T12:00:00");
- let comida=(f.salida_comida&&f.regreso_comida)?seg(f.regreso_comida)-seg(f.salida_comida):((d.getDay()===5||d.getMonth()===6||d.getMonth()===7)?0:3600);
- let cafe=(f.salida_cafe&&f.regreso_cafe)?Math.max(0,seg(f.regreso_cafe)-seg(f.salida_cafe)-1200):0;
+ const d=new Date(f.fecha+"T12:00:00"),h=horarioF(f.fecha);
+ let comida=(f.salida_comida&&f.regreso_comida)?seg(f.regreso_comida)-seg(f.salida_comida):((d.getDay()===5||d.getMonth()===6||d.getMonth()===7)?0:h.comidaDefecto);
+ let cafe=(f.salida_cafe&&f.regreso_cafe)?Math.max(0,seg(f.regreso_cafe)-seg(f.salida_cafe)-h.cafeSinRecuperar):0;
  const horas=s-e-comida-cafe,obj=objetivo(f,ausencia);
  return{horas,objetivo:obj,saldo:horas-obj};
 }
-window.__fichajesCalc={calc,fmt,seg};
+window.__fichajesCalc={calc,fmt,seg,horarioF};
 function hoyISO(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function horaAhora(){const d=new Date();return [d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,"0")).join(":")}
 async function guardar(f){
@@ -7691,27 +7701,33 @@ function segAHora(s){if(s==null)return"";return [Math.floor(s/3600),Math.floor(s
 function nivelDesv(d){if(d==null)return 0;const a=Math.abs(d);return a<=300?0:a<=900?1:a<=1800?2:a<=3600?3:4}
 function claseDesv(d){if(d==null)return "";const n=nivelDesv(d);return n===0?" fich-d0":(d>0?" fich-dp":" fich-dn")+n}
 function textoDesv(d){if(d==null)return "";const m=Math.round(Math.abs(d)/60);if(m===0)return "en hora";return (d>0?"+":"−")+m+" min"}
-/* Desviación favorable (+) o desfavorable (−) de cada fichaje frente a su hora estándar:
-   entrada 07:30 (antes suma), salida = prevista según objetivo (después suma),
-   salida comida 13:30 (después suma mañana), entrada comida 14:30 (antes acorta comida),
-   café: duración frente a los 20 min sin recuperar (solo penaliza el exceso). */
+/* Desviación favorable (+) o desfavorable (−) de cada fichaje frente al
+   horario estándar vigente ESE día (horarioF, configurable por fecha de
+   vigencia: un horario nuevo no recolorea ni recalcula días anteriores).
+   Entrada estándar 08:00 y salida estándar = entrada estándar + objetivo
+   del día + comida por defecto (17:15 L-J, 15:00 viernes): entrar 07:30
+   suma +30 y salir 15:00 un viernes es neutro, sin doble conteo. La suma
+   de desviaciones de un día completo es su saldo real. La salida prevista
+   (para cumplir objetivo desde la entrada real) es solo orientativa. */
 function desviaciones(f){
- const d=new Date(f.fecha+"T12:00:00"),vie=d.getDay()===5,verano=d.getMonth()===6||d.getMonth()===7;
- const comida=(f.salida_comida&&f.regreso_comida)?seg(f.regreso_comida)-seg(f.salida_comida):((vie||verano)?0:3600);
- const cafe=(f.salida_cafe&&f.regreso_cafe)?Math.max(0,seg(f.regreso_cafe)-seg(f.salida_cafe)-1200):0;
+ const h=horarioF(f.fecha),d=new Date(f.fecha+"T12:00:00"),vie=d.getDay()===5,verano=d.getMonth()===6||d.getMonth()===7;
+ const comidaDef=(vie||verano)?0:h.comidaDefecto;
+ const comida=(f.salida_comida&&f.regreso_comida)?seg(f.regreso_comida)-seg(f.salida_comida):comidaDef;
+ const cafe=(f.salida_cafe&&f.regreso_cafe)?Math.max(0,seg(f.regreso_cafe)-seg(f.salida_cafe)-h.cafeSinRecuperar):0;
  const prevista=f.entrada?seg(f.entrada)+objetivo(f)+comida+cafe:null;
+ const salidaEstandar=seg(h.entrada)+objetivo(f)+(f.objetivo_ajustado!=null?0:comidaDef);
  const durCafe=(f.salida_cafe&&f.regreso_cafe)?seg(f.regreso_cafe)-seg(f.salida_cafe):null;
  return {
-  entrada:f.entrada?seg("07:30:00")-seg(f.entrada):null,
-  salida:(f.salida&&prevista!=null)?seg(f.salida)-prevista:null,
-  salida_comida:f.salida_comida?seg(f.salida_comida)-seg("13:30:00"):null,
-  regreso_comida:f.regreso_comida?seg("14:30:00")-seg(f.regreso_comida):null,
-  salida_cafe:durCafe==null?null:(durCafe<=1200?0:-(durCafe-1200)),
-  regreso_cafe:durCafe==null?null:(durCafe<=1200?0:-(durCafe-1200)),
-  prevista};
+  entrada:f.entrada?seg(h.entrada)-seg(f.entrada):null,
+  salida:f.salida?seg(f.salida)-salidaEstandar:null,
+  salida_comida:f.salida_comida?seg(f.salida_comida)-seg(h.comidaSalida):null,
+  regreso_comida:f.regreso_comida?(seg(h.comidaSalida)+comidaDef)-seg(f.regreso_comida):null,
+  salida_cafe:durCafe==null?null:0,
+  regreso_cafe:durCafe==null?null:-Math.max(0,durCafe-h.cafeSinRecuperar),
+  prevista,salidaEstandar};
 }
 function horaCelda(t,desv){if(!t)return '<span class="fich-vacio">—</span>';const est=t.split(":").length<3;
- const tit=[est?"Hora estimada":"",desv!=null?("Desviación "+textoDesv(desv)+" frente a la hora estándar"):""].filter(Boolean).join(" · ");
+ const tit=[est?"Hora estimada":"",desv!=null?("Desviación "+textoDesv(desv)+" frente al horario estándar de ese día"):""].filter(Boolean).join(" · ");
  return `<span class="fich-hora${claseDesv(desv)}"${tit?` title="${tit}"`:""}>${t}${est?'<i class="fich-punto" aria-label="estimada"></i>':""}</span>`}
 function inyectarEstilos(){
  if($("#fich-estilos"))return;
@@ -7860,7 +7876,7 @@ function render(){
  ${pctDia!=null?`<span class="fich-progreso" role="img" aria-label="${pctDia}% del objetivo del día"><i class="${c.saldo<0?"neg":""}" style="width:${pctDia}%"></i></span><span class="fich-leyenda" style="margin:0">${pctDia}% del objetivo</span>`:""}</div>
  <div class="fich-grid">
  ${tiles.map(([k,t,principal])=>`<div class="fich-tile${principal?" principal":""}${f[k]?"":" vacia"}${k===siguiente?" siguiente":""}">
-   <div class="fich-top"><span class="fich-etiqueta">${t}${desv[k]!=null?` <span class="fich-desv ${nivelDesv(desv[k])===0?"fich-neutro":(desv[k]>0?"fich-pos":"fich-neg")}" title="Desviación frente a la hora estándar">${textoDesv(desv[k])}</span>`:""}</span><span class="fich-valor">${horaCelda(f[k],desv[k])}</span></div>
+   <div class="fich-top"><span class="fich-etiqueta">${t}${desv[k]!=null?` <span class="fich-desv ${nivelDesv(desv[k])===0?"fich-neutro":(desv[k]>0?"fich-pos":"fich-neg")}" title="Desviación frente al horario estándar de ese día">${textoDesv(desv[k])}</span>`:""}</span><span class="fich-valor">${horaCelda(f[k],desv[k])}</span></div>
    <div class="fich-fila"><input type="time" lang="es" step="1" data-hora="${k}" value="${f[k]||""}" aria-label="Hora de ${t}" ${esFinde?"disabled":""}>${esHoy?`<button class="btn${principal?"":" ghost"}" data-fichar="${k}" ${esFinde?"disabled":""}>${f[k]?"Actualizar":"Fichar"}</button>`:""}</div>
    <div class="fich-fila"><div class="fich-ajustes" role="group" aria-label="Ajustar ${t} en minutos">${[-300,-60,60,300].map(d=>`<button data-ajuste="${k}|${d}" ${esFinde||!f[k]?"disabled":""} title="${d<0?"Restar":"Sumar"} ${Math.abs(d/60)} min">${d<0?"−":"+"}${Math.abs(d/60)}</button>`).join("")}</div>${f[k]?`<button class="fich-quitar" data-quitar="${k}" ${esFinde?"disabled":""} title="Quitar hora de ${t}" aria-label="Quitar hora de ${t}">×</button>`:""}</div>
  </div>`).join("")}
@@ -7872,12 +7888,12 @@ function render(){
   <button class="btn small" id="fGuardar">Guardar día</button>
   ${existe?'<button class="btn ghost small" id="fBorrar">Borrar día</button>':""}
  </div></div>
- <div class="card fich-card"><h3>Historial</h3><p class="sub">Pincha un día para editar sus fichajes. Horas sin segundos, con punto, son estimadas. <span class="fich-hora fich-dp3">Verde</span> suma a la bolsa y <span class="fich-hora fich-dn3">rojo</span> resta; cuanto más intenso, más lejos de la hora estándar (entrada 07:30, salida prevista, comida 13:30–14:30, café 20 min).</p>
+ <div class="card fich-card"><h3>Historial</h3><p class="sub">Pincha un día para editar sus fichajes. Horas sin segundos, con punto, son estimadas. <span class="fich-hora fich-dp3">Verde</span> suma a la bolsa y <span class="fich-hora fich-dn3">rojo</span> resta; cuanto más intenso, más suma o resta a la bolsa frente al horario estándar de ese día (entrada 08:00, salida 17:15 o 15:00 el viernes, comida 13:30–14:30, café 20 min). Salir a la hora estándar es neutro.</p>
  <div class="fich-tabla-wrap"><table class="fich-tabla"><thead><tr><th>Fecha</th><th class="num">Entrada</th><th class="num">Salida</th><th class="num">Horas</th><th class="num col-obj">Objetivo</th><th class="num">Saldo</th><th class="num">Bolsa</th><th></th></tr></thead><tbody>
  ${(()=>{let b=0;const filasHtml=filas.map(x=>{const cc=calc(x);if(cc.saldo!=null&&x.fecha.startsWith(ano))b+=cc.saldo;const dx=desviaciones(x);return `<tr data-dia="${x.fecha}" tabindex="0" class="${x.fecha===diaSel?"fich-sel":""}" title="Editar ${fechaCorta(x.fecha)}"><td>${fechaCorta(x.fecha)}</td><td class="num">${horaCelda(x.entrada,dx.entrada)}</td><td class="num">${horaCelda(x.salida,dx.salida)}</td><td class="num">${fmt(cc.horas)}</td><td class="num col-obj">${fmt(cc.objetivo)}</td><td class="num${claseSaldo(cc.saldo)}">${fmt(cc.saldo)}</td><td class="num${claseSaldo(b)}">${fmt(b)}</td><td><button class="fich-editar" data-dia="${x.fecha}">Editar</button></td></tr>`});return filasHtml.reverse().join("")})()}
  </tbody></table></div></div>`;
  sec.querySelectorAll("[data-fichar]").forEach(b=>b.onclick=async()=>{f[b.dataset.fichar]=horaAhora();
-   if(b.dataset.fichar==="entrada"&&!f.salida){const obj=objetivo(f);const d=new Date(f.fecha+"T12:00:00");const comida=(d.getDay()===5||d.getMonth()===6||d.getMonth()===7)?0:3600;const s=seg(f.entrada)+obj+comida;f.salida=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");}
+   if(b.dataset.fichar==="entrada"&&!f.salida){const obj=objetivo(f);const d=new Date(f.fecha+"T12:00:00");const comida=(d.getDay()===5||d.getMonth()===6||d.getMonth()===7)?0:horarioF(f.fecha).comidaDefecto;const s=seg(f.entrada)+obj+comida;f.salida=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");}
    await guardar(f);});
  sec.querySelectorAll("[data-ajuste]").forEach(b=>b.onclick=async()=>{const[k,delta]=b.dataset.ajuste.split("|");if(!f[k])return;const s=seg(f[k])+Number(delta);f[k]=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");await guardar(f);});
  $("#fGuardar").onclick=async()=>{f.tipo_salida=$("#fTipo").value||null;f.observaciones=$("#fObs").value||null;f.objetivo_ajustado=$("#fObjetivo").value?seg($("#fObjetivo").value):null;await guardar(f);};
