@@ -1408,10 +1408,11 @@
    siguen al valor, formato condicional de solape/tramo inválido y
    saldo negativo, y las normas en la Leyenda (ver
    reglas-export-v0101.js). */
-const VERSION = "0.11.0";
+const VERSION = "0.11.1";
 /* Novedades por versión para el cuadro que abre el número del pie:
    textos breves, del más reciente al más antiguo. */
 const NOVEDADES = [
+  { v:"0.11.1", lineas:["Corrección de un bloqueo al abrir el programa."]},
   { v:"0.11.0", lineas:["Mejoras internas."]},
   { v:"0.10.1", lineas:[
     "La exportación a Excel ya escribe en cada mes los bloques de semanas que necesita de verdad: antes, mayo de 2027 salía sin el día 31 (no tenía celdas) y marzo y noviembre salían con una semana de más. Ahora cualquier año sale bien.",
@@ -7613,9 +7614,9 @@ function pintarUltimosCambios(grupos, parpadear){
 <style>#tourCursor{position:fixed;z-index:9001;width:22px;height:22px;pointer-events:none;transition:left .7s ease,top .7s ease;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}</style>
 <script>
 (function(){var c=document.createElement("div");c.id="tourCursor";c.hidden=true;c.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z" fill="#fff" stroke="#111" stroke-width="1.5"/></svg>';document.body.appendChild(c);
-var obs=new MutationObserver(function(){var hl=document.querySelector(".tour-hl");var box=document.getElementById("tourBox");
- if(hl&&box&&!box.hidden){var r=hl.getBoundingClientRect();c.hidden=false;c.style.left=(r.left+Math.min(60,r.width/2))+"px";c.style.top=(r.top+Math.min(30,r.height/2))+"px";}
- else c.hidden=true;});
+var obs=new MutationObserver(function(muts){if(muts.every(function(m){return m.target===c;}))return;var hl=document.querySelector(".tour-hl");var box=document.getElementById("tourBox");
+ if(hl&&box&&!box.hidden){var r=hl.getBoundingClientRect();if(c.hidden)c.hidden=false;var L=(r.left+Math.min(60,r.width/2))+"px",T=(r.top+Math.min(30,r.height/2))+"px";if(c.style.left!==L)c.style.left=L;if(c.style.top!==T)c.style.top=T;}
+ else if(!c.hidden)c.hidden=true;});
 obs.observe(document.body,{attributes:true,subtree:true,attributeFilter:["class","hidden"]});})();
 </script>
 <script>
