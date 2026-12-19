@@ -723,6 +723,11 @@
   .demo-stop[hidden]{display:none}
   /* Leyenda de Usuarios en una sola línea en escritorio (v0.9.2). */
   @media (min-width:1100px){ #view-usuarios .users-head .sub{white-space:nowrap} }
+  nav.tabs{position:sticky;top:8px;z-index:40}
+  table{font-variant-numeric:tabular-nums}
+  ::selection{background:var(--accent-soft)}
+  a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style>
 </head>
 <body>
@@ -1408,10 +1413,11 @@
    siguen al valor, formato condicional de solape/tramo inválido y
    saldo negativo, y las normas en la Leyenda (ver
    reglas-export-v0101.js). */
-const VERSION = "0.11.3.5";
+const VERSION = "0.11.3.6";
 /* Novedades por versión para el cuadro que abre el número del pie:
    textos breves, del más reciente al más antiguo. */
 const NOVEDADES = [
+  { v:"0.11.3.6", lineas:["Mejoras visuales."]},
   { v:"0.11.3.5", lineas:["Mejoras visuales."]},
   { v:"0.11.3.4", lineas:["Mejoras visuales."]},
   { v:"0.11.3.3", lineas:["Mejoras visuales."]},
@@ -7807,9 +7813,18 @@ function inyectarEstilos(){
  #view-fichajes button:disabled{opacity:.45;cursor:not-allowed}
  @media (max-width:640px){.fich-tabla .col-obj{display:none}}
  .fich-leyenda{font-size:12.5px;color:var(--faint);margin-top:10px}
- #fStatsUsuarios .fich-cols{margin-top:12px}
- #fStatsUsuarios .fich-card{padding:14px 16px;margin-bottom:12px}
- #fStatsUsuarios .fich-card>h3{margin:0 0 4px;font-size:16.5px}
+ #fStatsFichajes .fich-cols{margin-top:0}
+ .fich-nav{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 10px}
+ .fich-nav button{font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);background:var(--surface);border:1px solid var(--line-strong);border-radius:99px;padding:5px 12px;cursor:pointer}
+ .fich-nav button:hover{color:var(--accent-strong);border-color:var(--accent)}
+ .fich-resumen{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+ @media (max-width:640px){.fich-resumen{grid-template-columns:repeat(2,1fr);gap:7px}}
+ .fich-resumen .mini{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+ .fich-resumen .mini .k-label{font-size:11px}
+ .fich-resumen .mini .valor{font-weight:800;font-variant-numeric:tabular-nums;font-size:15px;margin-top:2px}
+ .fich-resumen .mini .detalle{color:var(--muted);font-size:12px}
+ .fich-hist-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+ .fich-hist-head select{font:inherit;font-size:13px;padding:7px 9px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--ink)}
  .fich-dia-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
  .fich-dia-bar .campo{display:flex;align-items:center;gap:8px}
  .fich-dia-bar label{margin:0!important}
@@ -7831,6 +7846,7 @@ function inyectarEstilos(){
 
  @media (max-width:640px){
   #view-fichajes .fich-sub{display:none}
+  .fich-nav{display:none}
   #view-fichajes .fich-head{margin-bottom:7px}
   .fich-kpis{margin-bottom:8px}
   #view-fichajes .fich-card{padding:12px}
@@ -7867,6 +7883,7 @@ function render(){
  sec.innerHTML=`
  <div class="fich-head"><div><h2>Fichajes</h2><p class="fich-sub">${fechaBonita(hoy)}</p></div>
  <button class="btn ghost small" id="fExcel">Descargar Excel</button></div>
+ <nav class="fich-nav" aria-label="Secciones de fichajes"><button data-ir="fEditor">Hoy</button><button data-ir="fStatsFichajes">Tu bolsa</button><button data-ir="fHistorial">Historial</button></nav>
  ${incompleto?`<p class="fich-aviso" role="alert">El último día fichado (${fechaCorta(ayer.fecha)}) quedó incompleto. <button class="fich-editar" data-dia="${ayer.fecha}">Editar ese día</button></p>`:""}
  ${borrado?`<p class="fich-undo" role="status">Día ${fechaCorta(borrado.fecha)} borrado. <button class="fich-editar" id="fDeshacer">Deshacer</button></p>`:""}
  <div class="card fich-card" id="fEditor"><h3>${esHoy?"Hoy":"Editar día"}</h3><p class="sub">${esFinde?"Día no laborable: no se pueden poner fichajes.":(esHoy?"Ficha la hora exacta y corrígela después si hace falta.":"Editando "+fechaBonita(diaSel)+".")}</p>
@@ -7888,7 +7905,8 @@ function render(){
   <button class="btn small" id="fGuardar">Guardar día</button>
   ${existe?'<button class="btn ghost small" id="fBorrar">Borrar día</button>':""}
  </div></div>
- <div class="card fich-card"><h3>Historial</h3><p class="sub">Pincha un día para editar sus fichajes. Horas sin segundos, con punto, son estimadas. <span class="fich-hora fich-dp3">Verde</span> suma a la bolsa y <span class="fich-hora fich-dn3">rojo</span> resta; cuanto más intenso, más suma o resta a la bolsa frente al horario estándar de ese día (entrada 08:00, salida 17:15 o 15:00 el viernes, comida 13:30–14:30, café 20 min). Salir a la hora estándar es neutro.</p>
+ <div id="fStatsFichajes"></div>
+ <div class="card fich-card" id="fHistorial"><div class="fich-hist-head"><h3>Historial</h3><select id="fMesFiltro" aria-label="Filtrar historial por mes"><option value="">Todos los meses</option>${[...new Set(filas.map(x=>x.fecha.slice(0,7)))].sort().reverse().map(m=>`<option value="${m}">${m.slice(5)}/${m.slice(0,4)}</option>`).join("")}</select></div><p class="sub">Pincha un día para editar sus fichajes. Horas sin segundos, con punto, son estimadas. <span class="fich-hora fich-dp3">Verde</span> suma a la bolsa y <span class="fich-hora fich-dn3">rojo</span> resta; cuanto más intenso, más suma o resta a la bolsa frente al horario estándar de ese día (entrada 08:00, salida 17:15 o 15:00 el viernes, comida 13:30–14:30, café 20 min). Salir a la hora estándar es neutro.</p>
  <div class="fich-tabla-wrap"><table class="fich-tabla"><thead><tr><th>Fecha</th><th class="num">Entrada</th><th class="num">Salida</th><th class="num">Horas</th><th class="num col-obj">Objetivo</th><th class="num">Saldo</th><th class="num">Bolsa</th><th></th></tr></thead><tbody>
  ${(()=>{let b=0;const filasHtml=filas.map(x=>{const cc=calc(x);if(cc.saldo!=null&&x.fecha.startsWith(ano))b+=cc.saldo;const dx=desviaciones(x);return `<tr data-dia="${x.fecha}" tabindex="0" class="${x.fecha===diaSel?"fich-sel":""}" title="Editar ${fechaCorta(x.fecha)}"><td>${fechaCorta(x.fecha)}</td><td class="num">${horaCelda(x.entrada,dx.entrada)}</td><td class="num">${horaCelda(x.salida,dx.salida)}</td><td class="num">${fmt(cc.horas)}</td><td class="num col-obj">${fmt(cc.objetivo)}</td><td class="num${claseSaldo(cc.saldo)}">${fmt(cc.saldo)}</td><td class="num${claseSaldo(b)}">${fmt(b)}</td><td><button class="fich-editar" data-dia="${x.fecha}">Editar</button></td></tr>`});return filasHtml.reverse().join("")})()}
  </tbody></table></div></div>`;
@@ -7899,6 +7917,8 @@ function render(){
  $("#fGuardar").onclick=async()=>{f.tipo_salida=$("#fTipo").value||null;f.observaciones=$("#fObs").value||null;f.objetivo_ajustado=$("#fObjetivo").value?seg($("#fObjetivo").value):null;await guardar(f);};
  const fo=$("#fObjetivo"); if(fo)fo.onchange=async()=>{f.objetivo_ajustado=fo.value?seg(fo.value):null;await guardar(f);};
  $("#fExcel").onclick=descargar;
+ sec.querySelectorAll("[data-ir]").forEach(b=>b.onclick=()=>{const el=document.getElementById(b.dataset.ir);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});});
+ const mf=$("#fMesFiltro"); if(mf)mf.onchange=()=>{sec.querySelectorAll("tr[data-dia]").forEach(tr=>{tr.style.display=(!mf.value||tr.dataset.dia.startsWith(mf.value))?"":"none";});};
  const abrirDia=fecha=>{diaSel=fecha;render();const ed=$("#fEditor");if(ed)ed.scrollIntoView({behavior:"smooth",block:"start"});};
  sec.querySelectorAll("[data-dia]").forEach(el=>{el.onclick=e=>{e.stopPropagation();abrirDia(el.dataset.dia);};el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();abrirDia(el.dataset.dia);}};});
  const ff=$("#fFecha"); if(ff)ff.onchange=()=>{if(ff.value)abrirDia(ff.value);};
@@ -7947,7 +7967,14 @@ function stats(abrirDia){
   <div class="card kpi"><div class="k-label">Saldo medio por día</div><div class="k-num${claseSaldo(media)}">${fmt(media)}</div></div>
   <div class="card kpi"><div class="k-label">Días fichados</div><div class="k-num">${con.length}</div></div>
  </div>`;
- const html=kpis+`<div class="fich-cols">${tablaBarras(porSemana,"Bolsa por semana",k=>"Semana del "+fechaCorta(k))}${tablaBarras(porMes,"Bolsa por mes",nombreMes)}</div>`+grafico
+ const mejor=con.length?con.reduce((a,x)=>x.c.saldo>a.c.saldo?x:a):null, peor=con.length?con.reduce((a,x)=>x.c.saldo<a.c.saldo?x:a):null;
+ const nPos=con.filter(x=>x.c.saldo>0).length, nNeg=con.filter(x=>x.c.saldo<0).length;
+ const resumen=`<div class="fich-resumen">
+  <div class="mini"><div class="k-label">Mejor día</div><div class="valor fich-pos">${mejor?fmt(mejor.c.saldo):"—"}</div><div class="detalle">${mejor?fechaCorta(mejor.f.fecha):""}</div></div>
+  <div class="mini"><div class="k-label">Peor día</div><div class="valor fich-neg">${peor?fmt(peor.c.saldo):"—"}</div><div class="detalle">${peor?fechaCorta(peor.f.fecha):""}</div></div>
+  <div class="mini"><div class="k-label">Días en positivo</div><div class="valor">${nPos} de ${con.length}</div><div class="detalle">${nNeg} en negativo</div></div>
+  <div class="mini"><div class="k-label">Horas estimadas</div><div class="valor">${pct}%</div><div class="detalle">sin segundos</div></div></div>`;
+ const html=kpis+resumen+`<div class="fich-cols">${tablaBarras(porSemana,"Bolsa por semana",k=>"Semana del "+fechaCorta(k))}${tablaBarras(porMes,"Bolsa por mes",nombreMes)}</div>`+grafico
   +`<p class="fich-leyenda">Entrada media ${mediaHora("entrada")} · Salida media ${mediaHora("salida")} · Saldo medio ${fmt(media)} · Horas estimadas ${pct}%</p>`;
  const conectarGrafico=raiz=>{raiz.querySelectorAll(".fich-evol-wrap").forEach(wrap=>{
   const svg=wrap.querySelector("svg"),tip=wrap.querySelector(".fich-tip"),cross=wrap.querySelector(".fich-cross"),pts=[...wrap.querySelectorAll(".fich-pt")];
@@ -7964,9 +7991,9 @@ function stats(abrirDia){
   svg.addEventListener("pointerleave",ocultar);
   svg.addEventListener("click",ev=>{const i=indice(ev);if(typeof irA==="function")irA("fichajes");if(abrirDia)abrirDia(evol[i][0]);});
  });};
- let card=$("#fStatsUsuarios");
- if(!card){card=document.createElement("div");card.className="card";card.id="fStatsUsuarios";const u=$("#view-usuarios");if(u)u.appendChild(card);}
- if(card){card.innerHTML=`<h2 class="sec">Estadísticas de fichajes</h2><p class="sub">Solo visibles con tu clave personal. Pincha un punto del gráfico para editar ese día en Fichajes.</p>`+html; conectarGrafico(card);}}
+ const vieja=$("#fStatsUsuarios"); if(vieja)vieja.remove();
+ const card=$("#fStatsFichajes");
+ if(card){card.innerHTML=html; conectarGrafico(card);}}
 function descargar(){
  const rows=[["Fecha","Entrada","Salida","Salida comida","Regreso comida","Salida café","Regreso café","Horas","Objetivo","Saldo","Observaciones"],
  ...filas.map(x=>{const c=calc(x);return[x.fecha,x.entrada||"",x.salida||"",x.salida_comida||"",x.regreso_comida||"",x.salida_cafe||"",x.regreso_cafe||"",fmt(c.horas),fmt(c.objetivo),fmt(c.saldo),x.observaciones||""]})];
