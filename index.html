@@ -1408,10 +1408,11 @@
    siguen al valor, formato condicional de solape/tramo inválido y
    saldo negativo, y las normas en la Leyenda (ver
    reglas-export-v0101.js). */
-const VERSION = "0.10.1";
+const VERSION = "0.11.0";
 /* Novedades por versión para el cuadro que abre el número del pie:
    textos breves, del más reciente al más antiguo. */
 const NOVEDADES = [
+  { v:"0.11.0", lineas:["Mejoras internas."]},
   { v:"0.10.1", lineas:[
     "La exportación a Excel ya escribe en cada mes los bloques de semanas que necesita de verdad: antes, mayo de 2027 salía sin el día 31 (no tenía celdas) y marzo y noviembre salían con una semana de más. Ahora cualquier año sale bien.",
     "La exportación en JSON, el calendario para Outlook (.ics) y la importación de JSON ya estaban bien: no pierden ningún día.",
@@ -7607,6 +7608,143 @@ function pintarUltimosCambios(grupos, parpadear){
     });
   });
 })();
+</script>
+
+<style>#tourCursor{position:fixed;z-index:9001;width:22px;height:22px;pointer-events:none;transition:left .7s ease,top .7s ease;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}</style>
+<script>
+(function(){var c=document.createElement("div");c.id="tourCursor";c.hidden=true;c.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z" fill="#fff" stroke="#111" stroke-width="1.5"/></svg>';document.body.appendChild(c);
+var obs=new MutationObserver(function(){var hl=document.querySelector(".tour-hl");var box=document.getElementById("tourBox");
+ if(hl&&box&&!box.hidden){var r=hl.getBoundingClientRect();c.hidden=false;c.style.left=(r.left+Math.min(60,r.width/2))+"px";c.style.top=(r.top+Math.min(30,r.height/2))+"px";}
+ else c.hidden=true;});
+obs.observe(document.body,{attributes:true,subtree:true,attributeFilter:["class","hidden"]});})();
+</script>
+<script>
+/* v0.11.0 fichajes privados: solo tras clave personal validada en servidor.
+   Sin clave personal no hay pestaña ni datos. Activación: #fichajes en la URL. */
+(function(){
+"use strict";
+const KEY="vacaciones-clave-personal-v1";
+let usuario=null, filas=[], festivosF=new Set();
+const $=s=>document.querySelector(s);
+function claveP(){try{return localStorage.getItem(KEY)||""}catch(e){return""}}
+async function req(metodo,ruta,cuerpo){
+ const r=await fetch(SB_FN+"/"+ruta,{method:metodo,headers:{"x-team-password":claveEquipo(),"x-personal-password":claveP(),"Content-Type":"application/json","Prefer":"return=representation"},body:cuerpo?JSON.stringify(cuerpo):undefined});
+ if(!r.ok)throw new Error("servidor "+r.status); return r.status===204?null:r.json();
+}
+function seg(t){if(!t)return null;const p=t.split(":").map(Number);return p[0]*3600+p[1]*60+(p[2]||0)}
+function fmt(s){if(s==null)return"—";const a=Math.abs(s);return (s<0?"−":"+")+Math.floor(a/3600)+":"+String(Math.floor(a%3600/60)).padStart(2,"0")+":"+String(a%60).padStart(2,"0")}
+function objetivo(f,ausencia){
+ const d=new Date(f.fecha+"T12:00:00"),dow=d.getDay();
+ if(dow===0||dow===6||festivosF.has(f.fecha))return 0;
+ if(["V","B"].includes(ausencia)||f.ausencia)return 0;
+ if(f.objetivo_ajustado!=null)return f.objetivo_ajustado;
+ if(d.getMonth()===6||d.getMonth()===7)return 27000;
+ return dow===5?25200:29700;
+}
+function calc(f,ausencia){
+ const e=seg(f.entrada),s=seg(f.salida); if(e==null||s==null)return{horas:null,saldo:null,objetivo:objetivo(f,ausencia)};
+ const d=new Date(f.fecha+"T12:00:00");
+ let comida=(f.salida_comida&&f.regreso_comida)?seg(f.regreso_comida)-seg(f.salida_comida):((d.getDay()===5||d.getMonth()===6||d.getMonth()===7)?0:3600);
+ let cafe=(f.salida_cafe&&f.regreso_cafe)?Math.max(0,seg(f.regreso_cafe)-seg(f.salida_cafe)-1200):0;
+ const horas=s-e-comida-cafe,obj=objetivo(f,ausencia);
+ return{horas,objetivo:obj,saldo:horas-obj};
+}
+window.__fichajesCalc={calc,fmt,seg};
+function hoyISO(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function horaAhora(){const d=new Date();return [d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,"0")).join(":")}
+async function guardar(f){
+ const d=new Date(f.fecha+"T12:00:00");
+ if(d.getDay()===0||d.getDay()===6||festivosF.has(f.fecha)){alert("Día no laborable: no se pueden poner fichajes.");return}
+ f.usuario_id=usuario; f.updated_at=new Date().toISOString();
+ await req("POST","fichajes?on_conflict=usuario_id,fecha",[f]); await sincronizarAusencia(f); await cargar();
+}
+async function cargar(){
+ try{const fr=await fetch(SB_FN+"/festivos?select=fecha",{headers:{"x-team-password":claveEquipo()}}); if(fr.ok) festivosF=new Set((await fr.json()).map(x=>x.fecha));}catch(e){}
+ const r=await req("GET","fichajes?select=*&order=fecha.asc"); filas=r||[]; render();
+}
+const NOMBRES={"sergio-sampedro":"Sergio Sampedro"};
+async function sincronizarAusencia(f){
+ if(!["M","C","T"].includes(f.tipo_salida))return;
+ const nombre=NOMBRES[usuario]; if(!nombre)return;
+ const cab={"x-team-password":claveEquipo(),"Content-Type":"application/json","Prefer":"return=representation"};
+ const pr=await fetch(SB_FN+"/personas?select=id&nombre=eq."+encodeURIComponent(nombre),{headers:cab});
+ const personas=pr.ok?await pr.json():[]; if(!personas.length)return;
+ const pid=personas[0].id;
+ const ini=f.salida_cafe||f.salida_comida||f.entrada, fin=f.regreso_cafe||f.regreso_comida||f.salida;
+ if(!ini||!fin)return;
+ const er=await fetch(SB_FN+"/ausencias?select=id&persona_id=eq."+pid+"&fecha=eq."+f.fecha+"&tipo=eq."+f.tipo_salida,{headers:cab});
+ const ex=er.ok?await er.json():[]; if(ex.length)return;
+ await fetch(SB_FN+"/ausencias",{method:"POST",headers:cab,body:JSON.stringify([{persona_id:pid,fecha:f.fecha,tipo:f.tipo_salida,dia_completo:false,hora_inicio:ini,hora_fin:fin,horas:Math.round((seg(fin)-seg(ini))/36)/100}])});
+}
+function render(){
+ const sec=$("#view-fichajes"); if(!sec)return;
+ const hoy=hoyISO(), f=filas.find(x=>x.fecha===hoy)||{fecha:hoy};
+ const c=calc(f), ano=hoy.slice(0,4);
+ let bolsa=0; filas.filter(x=>x.fecha.startsWith(ano)).forEach(x=>{const cc=calc(x);if(cc.saldo!=null)bolsa+=cc.saldo});
+ const ayer=filas.filter(x=>x.fecha<hoy).slice(-1)[0];
+ const incompleto=ayer&&(!ayer.entrada||!ayer.salida);
+ sec.innerHTML=`<div class="card"><h2 class="sec">Fichajes</h2>
+ ${incompleto?`<p role="alert">El último día fichado (${ayer.fecha}) quedó incompleto.</p>`:""}
+ <p>Hoy ${hoy} · Saldo del día <strong>${fmt(c.saldo)}</strong> · Bolsa ${ano} <strong>${fmt(bolsa)}</strong></p>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+ ${[["entrada","Entrada"],["salida","Salida"],["salida_comida","Salida comida"],["regreso_comida","Regreso comida"],["salida_cafe","Salida café"],["regreso_cafe","Regreso café"]].map(([k,t])=>`<div><button class="btn" data-fichar="${k}">${t}</button><div>${f[k]||"—"} ${f[k]&&f[k].split(":").length<3?"· estimada":""}</div><button data-ajuste="${k}|-300">−5</button><button data-ajuste="${k}|-60">−1</button><button data-ajuste="${k}|60">+1</button><button data-ajuste="${k}|300">+5</button></div>`).join("")}
+ </div>
+ <p><label>Tipo salida <select id="fTipo"><option value="">—</option>${["M","C","T","P"].map(x=>`<option ${f.tipo_salida===x?"selected":""}>${x}</option>`).join("")}</select></label>
+ <label>Observaciones <input id="fObs" value="${(f.observaciones||"").replace(/"/g,"&quot;")}"></label>
+ <button class="btn small" id="fGuardar">Guardar día</button>
+ <button class="btn ghost small" id="fExcel">Descargar Excel</button></p>
+ <div id="fStats"></div>
+ <table class="utable"><thead><tr><th>Fecha</th><th>Entrada</th><th>Salida</th><th>Horas</th><th>Objetivo</th><th>Saldo</th><th>Bolsa</th></tr></thead><tbody>
+ ${(()=>{let b=0;return filas.map(x=>{const cc=calc(x);if(cc.saldo!=null&&x.fecha.startsWith(ano))b+=cc.saldo;return `<tr><td>${x.fecha}</td><td>${x.entrada||""}</td><td>${x.salida||""}</td><td>${fmt(cc.horas)}</td><td>${fmt(cc.objetivo)}</td><td>${fmt(cc.saldo)}</td><td>${fmt(b)}</td></tr>`}).join("")})()}
+ </tbody></table></div>`;
+ sec.querySelectorAll("[data-fichar]").forEach(b=>b.onclick=async()=>{f[b.dataset.fichar]=horaAhora();
+   if(b.dataset.fichar==="entrada"&&!f.salida){const obj=objetivo(f);const d=new Date(f.fecha+"T12:00:00");const comida=(d.getDay()===5||d.getMonth()===6||d.getMonth()===7)?0:3600;const s=seg(f.entrada)+obj+comida;f.salida=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");}
+   await guardar(f);});
+ sec.querySelectorAll("[data-ajuste]").forEach(b=>b.onclick=async()=>{const[k,delta]=b.dataset.ajuste.split("|");if(!f[k])return;const s=seg(f[k])+Number(delta);f[k]=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");await guardar(f);});
+ $("#fGuardar").onclick=async()=>{f.tipo_salida=$("#fTipo").value||null;f.observaciones=$("#fObs").value||null;await guardar(f);};
+ $("#fExcel").onclick=descargar;
+ stats();
+}
+function stats(){
+ const el=$("#fStats"); if(!el)return;
+ const con=filas.map(x=>({f:x,c:calc(x)})).filter(x=>x.c.saldo!=null);
+ const media=con.length?Math.round(con.reduce((a,x)=>a+x.c.saldo,0)/con.length):null;
+ const est=filas.flatMap(x=>[x.entrada,x.salida,x.salida_comida,x.regreso_comida,x.salida_cafe,x.regreso_cafe]).filter(Boolean);
+ const pct=est.length?Math.round(100*est.filter(x=>x.split(":").length<3).length/est.length):0;
+ const mediaHora=k=>{const v=con.map(x=>seg(x.f[k])).filter(x=>x!=null);if(!v.length)return"—";const m=Math.round(v.reduce((a,x)=>a+x,0)/v.length);return String(Math.floor(m/3600)).padStart(2,"0")+":"+String(Math.floor(m%3600/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
+ const porMes={},porSemana={}; let acum=0; const evol=[];
+ con.forEach(x=>{acum+=x.c.saldo;porMes[x.f.fecha.slice(0,7)]=(porMes[x.f.fecha.slice(0,7)]||0)+x.c.saldo;
+  const d=new Date(x.f.fecha+"T12:00:00");const lun=new Date(d);lun.setDate(d.getDate()-((d.getDay()+6)%7));
+  const k=lun.toISOString().slice(0,10);porSemana[k]=(porSemana[k]||0)+x.c.saldo;evol.push([x.f.fecha,acum]);});
+ const tabla=(obj,titulo)=>`<h3>${titulo}</h3><table class="utable"><tbody>${Object.entries(obj).sort().map(([k,v])=>`<tr><td>${k}</td><td>${fmt(v)}</td></tr>`).join("")}</tbody></table>`;
+ const html=`<p>Estadísticas: días fichados ${con.length} · saldo medio ${fmt(media)} · entrada media ${mediaHora("entrada")} · salida media ${mediaHora("salida")} · horas estimadas ${pct}% · bolsa acumulada ${fmt(acum)}</p>`
+  +tabla(porSemana,"Bolsa por semana (lunes)")+tabla(porMes,"Bolsa por mes")
+  +`<h3>Evolución de la bolsa</h3><p>${evol.map(([f,v])=>f.slice(5)+" "+fmt(v)).join(" · ")}</p>`;
+ el.innerHTML=html;
+ let card=$("#fStatsUsuarios");
+ if(!card){card=document.createElement("div");card.className="card";card.id="fStatsUsuarios";const u=$("#view-usuarios");if(u)u.appendChild(card);}
+ if(card)card.innerHTML=`<h2 class="sec">Mis fichajes</h2>`+html;
+}
+function descargar(){
+ const rows=[["Fecha","Entrada","Salida","Salida comida","Regreso comida","Salida café","Regreso café","Horas","Objetivo","Saldo","Observaciones"],
+ ...filas.map(x=>{const c=calc(x);return[x.fecha,x.entrada||"",x.salida||"",x.salida_comida||"",x.regreso_comida||"",x.salida_cafe||"",x.regreso_cafe||"",fmt(c.horas),fmt(c.objetivo),fmt(c.saldo),x.observaciones||""]})];
+ const xml='<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Fichajes"><Table>'+
+ rows.map(r=>"<Row>"+r.map(c=>`<Cell><Data ss:Type="String">${String(c).replace(/&/g,"&amp;").replace(/</g,"&lt;")}</Data></Cell>`).join("")+"</Row>").join("")+"</Table></Worksheet></Workbook>";
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([xml],{type:"application/vnd.ms-excel"}));a.download="registro-horario.xls";a.click();
+}
+async function activar(){
+ if(!claveP()){const k=prompt("Clave personal");if(!k)return;localStorage.setItem(KEY,k.trim());}
+ try{
+  const r=await req("POST","fichajes-login",{}); usuario=r.usuario_id;
+  const nav=$("nav.tabs"); const b=document.createElement("button");b.role="tab";b.dataset.view="fichajes";b.textContent="Fichajes";nav.appendChild(b);
+  const sec=document.createElement("section");sec.className="view";sec.id="view-fichajes";document.querySelector(".wrap").appendChild(sec);
+  b.onclick=()=>{document.querySelectorAll("nav.tabs button").forEach(x=>x.setAttribute("aria-selected",x===b?"true":"false"));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x===sec));cargar();};
+  await cargar();
+ }catch(e){localStorage.removeItem(KEY);alert("Clave personal no válida.");}
+}
+if(location.hash==="#fichajes"||claveP())window.addEventListener("load",()=>setTimeout(activar,500));
+})();
+
 </script>
 </body>
 </html>
