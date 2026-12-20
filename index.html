@@ -1413,21 +1413,16 @@
    siguen al valor, formato condicional de solape/tramo inválido y
    saldo negativo, y las normas en la Leyenda (ver
    reglas-export-v0101.js). */
-const VERSION = "0.11.3.6";
+const VERSION = "0.11.3.7";
 /* Novedades por versión para el cuadro que abre el número del pie:
    textos breves, del más reciente al más antiguo. */
 const NOVEDADES = [
-  { v:"0.11.3.6", lineas:["Mejoras visuales."]},
-  { v:"0.11.3.5", lineas:["Mejoras visuales."]},
-  { v:"0.11.3.4", lineas:["Mejoras visuales."]},
-  { v:"0.11.3.3", lineas:["Mejoras visuales."]},
-  { v:"0.11.3.2", lineas:["Corrección de cálculo."]},
-  { v:"0.11.3.1", lineas:["Mejoras visuales."]},
-  { v:"0.11.3", lineas:["Mejoras visuales."]},
-  { v:"0.11.2", lineas:["Corrección de acceso."]},
-  { v:"0.11.1", lineas:["Corrección de un bloqueo al abrir el programa."]},
-  { v:"0.11.0", lineas:["Mejoras internas."]},
-  { v:"0.10.1", lineas:[
+  { v:"0.11.3.7", fecha:"20 dic 2026", lineas:["El cursor simulado del tour guiado ahora se coloca sobre la zona de la que habla cada paso y la sigue si la página se desplaza.","Las novedades se agrupan cuando varias versiones hacen lo mismo y cada versión lleva su fecha."]},
+  { v:"0.11.3.6", etiqueta:"v0.11.3 – v0.11.3.6", fecha:"19 dic 2026", lineas:["Mejoras visuales y corrección de cálculo."]},
+  { v:"0.11.2", fecha:"19 dic 2026", lineas:["Corrección de acceso."]},
+  { v:"0.11.1", fecha:"19 dic 2026", lineas:["Corrección de un bloqueo al abrir el programa."]},
+  { v:"0.11.0", fecha:"19 dic 2026", lineas:["Mejoras internas."]},
+  { v:"0.10.1", fecha:"10 dic 2026", lineas:[
     "La exportación a Excel ya escribe en cada mes los bloques de semanas que necesita de verdad: antes, mayo de 2027 salía sin el día 31 (no tenía celdas) y marzo y noviembre salían con una semana de más. Ahora cualquier año sale bien.",
     "La exportación en JSON, el calendario para Outlook (.ics) y la importación de JSON ya estaban bien: no pierden ningún día.",
     "El Excel descargado ahora se abre en el mes que estás viendo en el programa, y las pestañas empiezan a la izquierda del todo para ver todos los meses.",
@@ -1437,33 +1432,30 @@ const NOVEDADES = [
     "Con dos o más eventos el mismo día, cada evento ocupa solo el espacio que necesita, apilado desde arriba: antes se repartían todo el día entre ellos y un permiso de una hora parecía ocupar el día entero.",
     "El Excel descargado ya lleva los desplegables, las validaciones y los colores: al apuntar una ausencia se elige la persona, el código y las horas de una lista, y cada tipo se ve con su color, igual que en el programa."
   ]},
-  { v:"0.10.0", lineas:[
+  { v:"0.10.0", fecha:"9 dic 2026", lineas:[
     "La base ahora tiene puerta en el servidor: solo se entra con la contraseña de equipo; antes, cualquiera con la dirección de la base podía leer y escribir sin ella.",
     "La primera vez que abras esta versión te pedirá la contraseña una vez más (aunque ya la tuvieras guardada); después, como siempre.",
     "Los cambios de los compañeros ahora llegan cada ~30 segundos en vez de al instante; por lo demás, todo igual.",
     "La importación de un JSON vuelve a funcionar (estaba rota desde que se pasó a la base compartida)."
   ]},
-  { v:"0.9.10", lineas:[
-    "El festivo del lunes 7 de diciembre de 2026 ahora se llama «Traslado del Día de la Constitución»: antes ponía «Día de la Constitución», que es el domingo 6. Solo cambia el nombre; ni días, ni horas, ni saldos cambian."
+  { v:"0.9.10", etiqueta:"v0.9.9 – v0.9.10", fecha:"4–8 dic 2026", lineas:[
+    "El lunes 7 de diciembre de 2026 cuenta como festivo («Traslado del Día de la Constitución», que cae en domingo): antes aparecía como laborable. Total de 2026 corregido: 221 días laborables (no 220); las 1.758,5 h no cambian."
   ]},
-  { v:"0.9.9", lineas:[
-    "El lunes 7 de diciembre de 2026 ya cuenta como festivo (traslado del Día de la Constitución, que cae en domingo): antes aparecía como laborable. Corregido también el total de 2026: 221 días laborables (no 220); las 1.758,5 h no cambian."
-  ]},
-  { v:"0.9.8", lineas:[
+  { v:"0.9.8", fecha:"3 dic 2026", lineas:[
     "En «Pedir vacaciones», al cambiar las fechas la persona ya no cambia sola: se conserva la elegida, y si no está disponible en ese tramo avisa y no deja enviar hasta ajustar el periodo o elegir a otra persona."
   ]},
-  { v:"0.9.7", lineas:[
+  { v:"0.9.7", fecha:"3 dic 2026", lineas:[
     "El paso del tour sobre «Últimos cambios» y la versión ahora son dos pasos separados: uno resalta solo «Últimos cambios» y el otro solo el número de versión."
   ]},
-  { v:"0.9.6", lineas:[
+  { v:"0.9.6", fecha:"3 dic 2026", lineas:[
     "Por privacidad, el archivo ya no lleva ningún dato del equipo: ni los historiales ni el punto de partida de cada persona, que ahora vive en la base compartida. Sin conexión, el calendario se ve vacío hasta que vuelva la conexión."
   ]},
-  { v:"0.9.5", lineas:[
+  { v:"0.9.5", fecha:"3 dic 2026", lineas:[
     { t:"El tour de bienvenida explica cada función con textos más breves.", tour:true },
     { t:"Las demos resaltan con un pulso el control que simulan pulsar.", demo:"pedir" },
     "Por privacidad, el programa ya no lleva los datos del equipo dentro del archivo: los lee siempre de la base compartida. Sin conexión, el calendario se ve vacío hasta que vuelva la conexión."
   ]},
-  { v:"0.9.4", lineas:[
+  { v:"0.9.4", fecha:"2 dic 2026", lineas:[
     { t:"Las etiquetas del gráfico de una persona van ahora abajo del todo de su tramo, y las que no caben, justo encima de su barra, con el total encima de ellas.", demo:"etiquetas" },
     { t:"Al pinchar la leyenda de Vacaciones laten las pastillas de los días, no el día entero: igual que en los demás tipos, y también al saltar desde «Últimos cambios» o desde el gráfico.", demo:"pastilla" },
     { t:"La barra de periodo del desplegable del día abre con los tiradores a un tercio y dos tercios de la barra, elijas 2 días o 15; al arrastrar hasta fechas lejanas, la barra se sigue adaptando como antes.", demo:"barra" },
@@ -1472,7 +1464,7 @@ const NOVEDADES = [
     { t:"El tour de bienvenida es más completo: explica cada botón del calendario, cómo se añaden eventos (es el centro, con demos en vivo), exportar a Excel y a Outlook, importar y exportar JSON, deshacer y rehacer, por qué laten los «Últimos cambios» y cómo moverse por el calendario.", tour:true },
     "Las novedades con botón «Ver cómo funciona» se ven en vivo: el programa hace la acción en su pantalla real unos segundos, sin guardar ni cambiar ningún dato, y después lo deja todo como estaba."
   ]},
-  { v:"0.9.3", lineas:[
+  { v:"0.9.3", fecha:"1 dic 2026", lineas:[
     "Las etiquetas del gráfico de una persona van en una sola línea: en «Todos» solo el día; al filtrar por un tipo, el día y sus horas, con las barras más anchas para que quepa entero.",
     "Al saltar desde «Últimos cambios», una etiqueta del gráfico o la leyenda, se anima solo la pastilla del evento (en vacaciones, el día entero, porque el día es el evento).",
     "La barra de periodo del desplegable del día es una sola barra con dos tiradores: el tramo verde entre ellos es el periodo elegido.",
@@ -1481,7 +1473,7 @@ const NOVEDADES = [
     "Desaparece el botón «Pedir vacaciones desde este día…» del desplegable, y el botón de añadir dice el rango cuando hay varios días («Añadir Vacaciones (15-18 de febrero)»).",
     "La primera vez que se abre el programa sale un minitour de un minuto con lo fundamental; se puede volver a ver desde el enlace «Ver el tour» del pie."
   ]},
-  { v:"0.9.2", lineas:[
+  { v:"0.9.2", fecha:"1 dic 2026", lineas:[
     "Los tres gráficos de Estadísticas se unen en uno solo: pincha un tipo en la leyenda para ver solo ese tipo, con su escala (días para vacaciones, horas para el resto). Cada día es pinchable y salta a su evento en el calendario.",
     "Con Ctrl+clic se abre el desplegable del día con los días seleccionados (desaparece la barra «N días seleccionados»).",
     "Nueva barra bajo el nombre en el desplegable para ampliar o reducir el periodo seleccionado.",
@@ -1494,7 +1486,7 @@ const NOVEDADES = [
     "En «Últimos cambios», un tramo de vacaciones partido solo por festivos o fin de semana sale como un solo rango («V 28 Dic–5 Ene»).",
     "Al pinchar un rango en «Últimos cambios» se resaltan todos sus días en el calendario, no solo el primero."
   ]},
-  { v:"0.9.1", lineas:[
+  { v:"0.9.1", fecha:"1 dic 2026", lineas:[
     "La rueda del ratón sobre el calendario cambia de mes (con el desplegable del día abierto, no).",
     "Mayús+clic ya selecciona el rango desde el día pinchado, y con Ctrl+clic el primer día también queda marcado: el desplegable titula el intervalo o los días seleccionados.",
     "El botón de Vacaciones del desplegable y la columna «Disponibles» de Usuarios muestran el desglose por año de origen («quedan 31 días (4 de 2026 y 27 de 2027)»).",
@@ -1502,7 +1494,7 @@ const NOVEDADES = [
     "«Horas de ausencia» pasa a describirse como «Horas no trabajadas», y en «Últimos cambios» el nombre no se repite si dos cambios seguidos son de la misma persona.",
     "«Pedir vacaciones» abre con el último usuario que seleccionaste en el calendario (en el filtro o en el desplegable de un día); mirar las estadísticas de alguien en Usuarios no lo cambia."
   ]},
-  { v:"0.9.0", lineas:[
+  { v:"0.9.0", fecha:"1 dic 2026", lineas:[
     "Ctrl+clic selecciona varios días sueltos (Mayús+clic, un rango) y añade las vacaciones a todos de una vez.",
     "Borrar un evento pide confirmación, con opción de borrar todo el tramo; lo creado en esta misma sesión se borra directo.",
     "El archivo de Outlook (.ics) agrupa cada tramo de vacaciones en un solo intervalo. Ojo: cambia el formato de los eventos; si importas el nuevo sobre una importación anterior sin borrarla antes, los días se duplicarán.",
@@ -1510,10 +1502,10 @@ const NOVEDADES = [
     "Usuarios y Estadísticas se unen en la pestaña «Usuarios»: pincha un nombre, un departamento o «Todos» para ver sus estadísticas. Nuevo gráfico de trabajo fuera de la oficina (teletrabajo + visitas); la visita ya no cuenta como ausencia.",
     "Pendientes con su año de origen («36 días: 9 de 2026 y 27 de 2027»), días de adelanto con tono distinto, tu usuario recordado en este navegador, «Pedir vacaciones» desde cualquier día, flechas de teclado y rueda sobre el mes o el año, y los festivos de la leyenda se despliegan al pincharlos."
   ]},
-  { v:"0.8.7", lineas:[
+  { v:"0.8.7", fecha:"1 dic 2026", lineas:[
     "Al pinchar un día en los gráficos de una persona, el calendario resalta el día entero y también la pastilla de ese evento."
   ]},
-  { v:"0.8.6", lineas:[
+  { v:"0.8.6", fecha:"nov 2026", lineas:[
     "Las etiquetas de los días en los gráficos llevan la inicial del día de la semana y son pinchables: llevan a ese día en el calendario. Desaparece la ventana ampliada de las barras."
   ]}
 ];
@@ -5963,7 +5955,7 @@ function pintarNovedades(soloNuevas){
   const titulo = $("#versionTitulo");
   if(titulo) titulo.textContent = soloNuevas && vista ? "Novedades desde la v"+vista : "Novedades del programa";
   lista.innerHTML = (entradas.length ? entradas : NOVEDADES).map(n=>
-    '<div style="margin-bottom:14px"><h3 style="margin:0 0 4px;font-size:15.5px">v'+esc(n.v)+'</h3><ul style="margin:0;padding-left:20px">'
+    '<div style="margin-bottom:14px"><h3 style="margin:0 0 4px;font-size:15.5px">'+esc(n.etiqueta||("v"+n.v))+(n.fecha?' <span style="font-weight:400;font-size:13px;color:var(--muted,#666)">· '+esc(n.fecha)+'</span>':'')+'</h3><ul style="margin:0;padding-left:20px">'
     + n.lineas.map(l=>{
         /* v0.9.4: una línea puede ser texto solo, o un objeto
            {t, demo} / {t, tour}: con demo lleva el botón «Ver cómo
@@ -7626,11 +7618,32 @@ function pintarUltimosCambios(grupos, parpadear){
 
 <style>#tourCursor{position:fixed;z-index:9001;width:22px;height:22px;pointer-events:none;transition:left .7s ease,top .7s ease;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}</style>
 <script>
+/* v0.11.3.7: el cursor simulado apunta al centro VISIBLE del elemento
+   resaltado (en elementos grandes, como el calendario, el centro de la
+   parte que se ve en pantalla), sigue el desplazamiento y el cambio de
+   tamaño, y la punta de la flecha cae en el punto (antes quedaba
+   arriba a la izquierda y descolocado tras el scroll suave). */
 (function(){var c=document.createElement("div");c.id="tourCursor";c.hidden=true;c.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z" fill="#fff" stroke="#111" stroke-width="1.5"/></svg>';document.body.appendChild(c);
-var obs=new MutationObserver(function(muts){if(muts.every(function(m){return m.target===c;}))return;var hl=document.querySelector(".tour-hl");var box=document.getElementById("tourBox");
- if(hl&&box&&!box.hidden){var r=hl.getBoundingClientRect();if(c.hidden)c.hidden=false;var L=(r.left+Math.min(60,r.width/2))+"px",T=(r.top+Math.min(30,r.height/2))+"px";if(c.style.left!==L)c.style.left=L;if(c.style.top!==T)c.style.top=T;}
- else if(!c.hidden)c.hidden=true;});
-obs.observe(document.body,{attributes:true,subtree:true,attributeFilter:["class","hidden"]});})();
+function colocar(){
+ var hl=document.querySelector(".tour-hl"),box=document.getElementById("tourBox");
+ if(!hl||!box||box.hidden){if(!c.hidden)c.hidden=true;return;}
+ var r=hl.getBoundingClientRect();
+ var x0=Math.max(r.left,0),x1=Math.min(r.right,innerWidth);
+ var y0=Math.max(r.top,0),y1=Math.min(r.bottom,innerHeight);
+ if(x1<=x0||y1<=y0){if(!c.hidden)c.hidden=true;return;}
+ if(c.hidden)c.hidden=false;
+ /* La punta de la flecha está en (5,3) del viewBox 24x24 dibujado a 22px. */
+ var L=((x0+x1)/2-5*22/24)+"px",T=((y0+y1)/2-3*22/24)+"px";
+ if(c.style.left!==L)c.style.left=L;
+ if(c.style.top!==T)c.style.top=T;
+}
+var obs=new MutationObserver(function(muts){if(muts.every(function(m){return m.target===c;}))return;colocar();});
+obs.observe(document.body,{attributes:true,subtree:true,attributeFilter:["class","hidden"]});
+addEventListener("scroll",colocar,{passive:true});
+addEventListener("resize",colocar);
+/* El scroll suave al cambiar de paso dura ~0,5 s: recolocar mientras dura. */
+setInterval(function(){if(!c.hidden)colocar();},120);
+})();
 </script>
 <script>
 /* v0.11.0 fichajes privados: solo tras clave personal validada en servidor.
