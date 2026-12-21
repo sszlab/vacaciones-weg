@@ -1413,10 +1413,11 @@
    siguen al valor, formato condicional de solape/tramo inválido y
    saldo negativo, y las normas en la Leyenda (ver
    reglas-export-v0101.js). */
-const VERSION = "0.11.3.7";
+const VERSION = "0.11.3.8";
 /* Novedades por versión para el cuadro que abre el número del pie:
    textos breves, del más reciente al más antiguo. */
 const NOVEDADES = [
+  { v:"0.11.3.8", fecha:"21 dic 2026", lineas:["Corrección de un fallo al guardar cambios en un día ya fichado."]},
   { v:"0.11.3.7", fecha:"20 dic 2026", lineas:["El cursor simulado del tour guiado ahora se coloca sobre la zona de la que habla cada paso y la sigue si la página se desplaza.","Las novedades se agrupan cuando varias versiones hacen lo mismo y cada versión lleva su fecha."]},
   { v:"0.11.3.6", etiqueta:"v0.11.3 – v0.11.3.6", fecha:"19 dic 2026", lineas:["Mejoras visuales y corrección de cálculo."]},
   { v:"0.11.2", fecha:"19 dic 2026", lineas:["Corrección de acceso."]},
@@ -7654,8 +7655,8 @@ const KEY="vacaciones-clave-personal-v1";
 let usuario=null, filas=[], festivosF=new Set(), diaSel=null, borrado=null;
 const $=s=>document.querySelector(s);
 function claveP(){try{return localStorage.getItem(KEY)||""}catch(e){return""}}
-async function req(metodo,ruta,cuerpo){
- const r=await fetch(SB_FN+"/"+ruta,{method:metodo,headers:{"x-team-password":claveEquipo(),"x-personal-password":claveP(),"Content-Type":"application/json","Prefer":"return=representation"},body:cuerpo?JSON.stringify(cuerpo):undefined});
+async function req(metodo,ruta,cuerpo,prefer){
+ const r=await fetch(SB_FN+"/"+ruta,{method:metodo,headers:{"x-team-password":claveEquipo(),"x-personal-password":claveP(),"Content-Type":"application/json","Prefer":prefer||"return=representation"},body:cuerpo?JSON.stringify(cuerpo):undefined});
  if(!r.ok){let e="";try{e=(await r.json()).error||""}catch(_){}throw new Error(e||("servidor "+r.status));} return r.status===204?null:r.json();
 }
 function seg(t){if(!t)return null;const p=t.split(":").map(Number);return p[0]*3600+p[1]*60+(p[2]||0)}
@@ -7692,7 +7693,10 @@ async function guardar(f){
  const d=new Date(f.fecha+"T12:00:00");
  if(d.getDay()===0||d.getDay()===6||festivosF.has(f.fecha)){alert("Día no laborable: no se pueden poner fichajes.");return}
  f.usuario_id=usuario; f.updated_at=new Date().toISOString();
- await req("POST","fichajes?on_conflict=usuario_id,fecha",[f]); await sincronizarAusencia(f); await cargar();
+ try{
+  await req("POST","fichajes?on_conflict=usuario_id,fecha",[f],"resolution=merge-duplicates,return=representation");
+ }catch(e){alert("No se pudo guardar el fichaje ("+e.message+"). Se recarga el estado guardado.");await cargar();return}
+ await sincronizarAusencia(f); await cargar();
 }
 async function cargar(){
  try{const fr=await fetch(SB_FN+"/festivos?select=fecha",{headers:{"x-team-password":claveEquipo()}}); if(fr.ok) festivosF=new Set((await fr.json()).map(x=>x.fecha));}catch(e){}
@@ -7924,7 +7928,7 @@ function render(){
  ${(()=>{let b=0;const filasHtml=filas.map(x=>{const cc=calc(x);if(cc.saldo!=null&&x.fecha.startsWith(ano))b+=cc.saldo;const dx=desviaciones(x);return `<tr data-dia="${x.fecha}" tabindex="0" class="${x.fecha===diaSel?"fich-sel":""}" title="Editar ${fechaCorta(x.fecha)}"><td>${fechaCorta(x.fecha)}</td><td class="num">${horaCelda(x.entrada,dx.entrada)}</td><td class="num">${horaCelda(x.salida,dx.salida)}</td><td class="num">${fmt(cc.horas)}</td><td class="num col-obj">${fmt(cc.objetivo)}</td><td class="num${claseSaldo(cc.saldo)}">${fmt(cc.saldo)}</td><td class="num${claseSaldo(b)}">${fmt(b)}</td><td><button class="fich-editar" data-dia="${x.fecha}">Editar</button></td></tr>`});return filasHtml.reverse().join("")})()}
  </tbody></table></div></div>`;
  sec.querySelectorAll("[data-fichar]").forEach(b=>b.onclick=async()=>{f[b.dataset.fichar]=horaAhora();
-   if(b.dataset.fichar==="entrada"&&!f.salida){const obj=objetivo(f);const d=new Date(f.fecha+"T12:00:00");const comida=(d.getDay()===5||d.getMonth()===6||d.getMonth()===7)?0:horarioF(f.fecha).comidaDefecto;const s=seg(f.entrada)+obj+comida;f.salida=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");}
+   if(b.dataset.fichar==="entrada"&&!f.salida){const h=horarioF(f.fecha);const d=new Date(f.fecha+"T12:00:00");const vie=d.getDay()===5,verano=d.getMonth()===6||d.getMonth()===7;const obj=verano?h.objetivoVerano:(vie?h.objetivoV:h.objetivoLJ);const comida=(vie||verano)?0:h.comidaDefecto;const s=seg(h.entrada)+obj+comida;f.salida=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");}
    await guardar(f);});
  sec.querySelectorAll("[data-ajuste]").forEach(b=>b.onclick=async()=>{const[k,delta]=b.dataset.ajuste.split("|");if(!f[k])return;const s=seg(f[k])+Number(delta);f[k]=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");await guardar(f);});
  $("#fGuardar").onclick=async()=>{f.tipo_salida=$("#fTipo").value||null;f.observaciones=$("#fObs").value||null;f.objetivo_ajustado=$("#fObjetivo").value?seg($("#fObjetivo").value):null;await guardar(f);};
