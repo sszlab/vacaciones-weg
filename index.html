@@ -1413,10 +1413,11 @@
    siguen al valor, formato condicional de solape/tramo inválido y
    saldo negativo, y las normas en la Leyenda (ver
    reglas-export-v0101.js). */
-const VERSION = "0.11.3.10";
+const VERSION = "0.11.3.11";
 /* Novedades por versión para el cuadro que abre el número del pie:
    textos breves, del más reciente al más antiguo. */
 const NOVEDADES = [
+  { v:"0.11.3.11", fecha:"21 dic 2026", lineas:["Corrección menor."]},
   { v:"0.11.3.10", fecha:"21 dic 2026", lineas:["Corrección menor."]},
   { v:"0.11.3.9", fecha:"21 dic 2026", lineas:["Corrección menor."]},
   { v:"0.11.3.8", fecha:"21 dic 2026", lineas:["Corrección de un fallo al guardar cambios en un día ya fichado."]},
@@ -7913,7 +7914,7 @@ function render(){
  <div class="fich-grid">
  ${tiles.map(([k,t,principal])=>`<div class="fich-tile${principal?" principal":""}${f[k]?"":" vacia"}${k===siguiente?" siguiente":""}">
    <div class="fich-top"><span class="fich-etiqueta">${t}${desv[k]!=null?` <span class="fich-desv ${nivelDesv(desv[k])===0?"fich-neutro":(desv[k]>0?"fich-pos":"fich-neg")}" title="Desviación frente al horario estándar de ese día">${textoDesv(desv[k])}</span>`:""}</span><span class="fich-valor">${horaCelda(f[k],desv[k])}</span></div>
-   <div class="fich-fila"><input type="text" inputmode="numeric" autocomplete="off" placeholder="--:--" maxlength="5" data-hora="${k}" value="${f[k]?f[k].slice(0,5):""}" aria-label="Hora estimada de ${t} (hora y minutos)" title="Escribe hora y minutos (p. ej. 7:30). Queda como hora estimada, sin segundos." ${esFinde?"disabled":""}>${esHoy?`<button class="btn${principal?"":" ghost"}" data-fichar="${k}" title="Pone la hora exacta de ahora, con segundos" ${esFinde?"disabled":""}>Fichar ahora</button>`:""}</div>
+   <div class="fich-fila"><input type="text" inputmode="numeric" autocomplete="off" placeholder="--:--" maxlength="8" data-hora="${k}" value="${f[k]||""}" aria-label="Hora de ${t}" title="Escribe hora y minutos (7:30) para una hora estimada, o con segundos (7:30:45) para una hora real." ${esFinde?"disabled":""}>${esHoy?`<button class="btn${principal?"":" ghost"}" data-fichar="${k}" title="Pone la hora exacta de ahora, con segundos" ${esFinde?"disabled":""}>Fichar ahora</button>`:""}</div>
    <div class="fich-fila"><div class="fich-ajustes" role="group" aria-label="Ajustar ${t} en minutos">${[-300,-60,60,300].map(d=>`<button data-ajuste="${k}|${d}" ${esFinde||!f[k]?"disabled":""} title="${d<0?"Restar":"Sumar"} ${Math.abs(d/60)} min">${d<0?"−":"+"}${Math.abs(d/60)}</button>`).join("")}</div>${f[k]?`<button class="fich-quitar" data-quitar="${k}" ${esFinde?"disabled":""} title="Quitar hora de ${t}" aria-label="Quitar hora de ${t}">×</button>`:""}</div>
  </div>`).join("")}
  </div>
@@ -7949,11 +7950,11 @@ function render(){
     if(!inp.dataset.tocado)return; delete inp.dataset.tocado;
     const k=inp.dataset.hora, bruto=inp.value.trim();
     if(!bruto){if(f[k]){f[k]=null;await guardar(f)}else render();return}
-    const m=bruto.match(/^(\d{1,2})[:.]?(\d{2})$/)||bruto.match(/^(\d{1,2})[:.](\d{1,2})$/);
-    const hh=m?Number(m[1]):NaN, mm=m?Number(m[2]):NaN;
-    if(!m||hh>23||mm>59){alert("«"+bruto+"» no es una hora válida. Escribe hora y minutos, p. ej. 7:30.");render();return}
-    const nueva=String(hh).padStart(2,"0")+":"+String(mm).padStart(2,"0");
-    if(f[k]&&f[k].slice(0,5)===nueva){render();return}
+    const m=bruto.match(/^(\d{1,2})[:.]?(\d{2})(?:[:.]?(\d{2}))?$/)||bruto.match(/^(\d{1,2})[:.](\d{1,2})(?:[:.](\d{1,2}))?$/);
+    const hh=m?Number(m[1]):NaN, mm=m?Number(m[2]):NaN, ss=m&&m[3]!=null?Number(m[3]):null;
+    if(!m||hh>23||mm>59||(ss!=null&&ss>59)){alert("«"+bruto+"» no es una hora válida. Escribe 7:30 para estimada o 7:30:45 para hora real.");render();return}
+    const nueva=String(hh).padStart(2,"0")+":"+String(mm).padStart(2,"0")+(ss!=null?":"+String(ss).padStart(2,"0"):"");
+    if(f[k]===nueva){render();return}
     f[k]=nueva; await guardar(f);
   };
  });
