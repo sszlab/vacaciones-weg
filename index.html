@@ -1413,10 +1413,11 @@
    siguen al valor, formato condicional de solape/tramo inválido y
    saldo negativo, y las normas en la Leyenda (ver
    reglas-export-v0101.js). */
-const VERSION = "0.11.3.9";
+const VERSION = "0.11.3.10";
 /* Novedades por versión para el cuadro que abre el número del pie:
    textos breves, del más reciente al más antiguo. */
 const NOVEDADES = [
+  { v:"0.11.3.10", fecha:"21 dic 2026", lineas:["Corrección menor."]},
   { v:"0.11.3.9", fecha:"21 dic 2026", lineas:["Corrección menor."]},
   { v:"0.11.3.8", fecha:"21 dic 2026", lineas:["Corrección de un fallo al guardar cambios en un día ya fichado."]},
   { v:"0.11.3.7", fecha:"20 dic 2026", lineas:["El cursor simulado del tour guiado ahora se coloca sobre la zona de la que habla cada paso y la sigue si la página se desplaza.","Las novedades se agrupan cuando varias versiones hacen lo mismo y cada versión lleva su fecha."]},
@@ -7848,8 +7849,8 @@ function inyectarEstilos(){
  .fich-dia-bar label{margin:0!important}
  .fich-dia-bar .campo{margin:0}.fich-dia-bar label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
  .fich-dia-bar input[type=date]{font:inherit;padding:8px 10px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--ink)}
- .fich-tile input[type=time]{font:inherit;font-size:13.5px;font-variant-numeric:tabular-nums;padding:6px 8px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--ink);width:100%}
- @media (max-width:640px){.fich-tile input[type=time]{font-size:11.5px;padding:5px 4px}}
+ .fich-tile input[data-hora]{font:inherit;text-align:center;font-size:13.5px;font-variant-numeric:tabular-nums;padding:6px 8px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--ink);width:100%}
+ @media (max-width:640px){.fich-tile input[data-hora]{font-size:11.5px;padding:5px 4px}}
  .fich-tile .fich-quitar{flex:0 0 auto;width:1.7rem;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--muted);font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:0;line-height:1}
  .fich-tile .fich-quitar:hover{color:var(--danger)}
  .fich-tabla tbody tr[data-dia]{cursor:pointer}
@@ -7912,7 +7913,7 @@ function render(){
  <div class="fich-grid">
  ${tiles.map(([k,t,principal])=>`<div class="fich-tile${principal?" principal":""}${f[k]?"":" vacia"}${k===siguiente?" siguiente":""}">
    <div class="fich-top"><span class="fich-etiqueta">${t}${desv[k]!=null?` <span class="fich-desv ${nivelDesv(desv[k])===0?"fich-neutro":(desv[k]>0?"fich-pos":"fich-neg")}" title="Desviación frente al horario estándar de ese día">${textoDesv(desv[k])}</span>`:""}</span><span class="fich-valor">${horaCelda(f[k],desv[k])}</span></div>
-   <div class="fich-fila"><input type="time" lang="es" step="1" data-hora="${k}" value="${f[k]||""}" aria-label="Hora de ${t}" ${esFinde?"disabled":""}>${esHoy?`<button class="btn${principal?"":" ghost"}" data-fichar="${k}" ${esFinde?"disabled":""}>${f[k]?"Actualizar":"Fichar"}</button>`:""}</div>
+   <div class="fich-fila"><input type="text" inputmode="numeric" autocomplete="off" placeholder="--:--" maxlength="5" data-hora="${k}" value="${f[k]?f[k].slice(0,5):""}" aria-label="Hora estimada de ${t} (hora y minutos)" title="Escribe hora y minutos (p. ej. 7:30). Queda como hora estimada, sin segundos." ${esFinde?"disabled":""}>${esHoy?`<button class="btn${principal?"":" ghost"}" data-fichar="${k}" title="Pone la hora exacta de ahora, con segundos" ${esFinde?"disabled":""}>Fichar ahora</button>`:""}</div>
    <div class="fich-fila"><div class="fich-ajustes" role="group" aria-label="Ajustar ${t} en minutos">${[-300,-60,60,300].map(d=>`<button data-ajuste="${k}|${d}" ${esFinde||!f[k]?"disabled":""} title="${d<0?"Restar":"Sumar"} ${Math.abs(d/60)} min">${d<0?"−":"+"}${Math.abs(d/60)}</button>`).join("")}</div>${f[k]?`<button class="fich-quitar" data-quitar="${k}" ${esFinde?"disabled":""} title="Quitar hora de ${t}" aria-label="Quitar hora de ${t}">×</button>`:""}</div>
  </div>`).join("")}
  </div>
@@ -7941,7 +7942,21 @@ function render(){
  sec.querySelectorAll("[data-dia]").forEach(el=>{el.onclick=e=>{e.stopPropagation();abrirDia(el.dataset.dia);};el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();abrirDia(el.dataset.dia);}};});
  const ff=$("#fFecha"); if(ff)ff.onchange=()=>{if(ff.value)abrirDia(ff.value);};
  const vh=$("#fVolverHoy"); if(vh)vh.onclick=()=>abrirDia(hoy);
- sec.querySelectorAll("[data-hora]").forEach(inp=>inp.onchange=async()=>{f[inp.dataset.hora]=inp.value?inp.value.slice(0,5):null;await guardar(f);});
+ sec.querySelectorAll("[data-hora]").forEach(inp=>{
+  inp.oninput=()=>{inp.dataset.tocado="1"};
+  inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();inp.blur()}};
+  inp.onblur=async()=>{
+    if(!inp.dataset.tocado)return; delete inp.dataset.tocado;
+    const k=inp.dataset.hora, bruto=inp.value.trim();
+    if(!bruto){if(f[k]){f[k]=null;await guardar(f)}else render();return}
+    const m=bruto.match(/^(\d{1,2})[:.]?(\d{2})$/)||bruto.match(/^(\d{1,2})[:.](\d{1,2})$/);
+    const hh=m?Number(m[1]):NaN, mm=m?Number(m[2]):NaN;
+    if(!m||hh>23||mm>59){alert("«"+bruto+"» no es una hora válida. Escribe hora y minutos, p. ej. 7:30.");render();return}
+    const nueva=String(hh).padStart(2,"0")+":"+String(mm).padStart(2,"0");
+    if(f[k]&&f[k].slice(0,5)===nueva){render();return}
+    f[k]=nueva; await guardar(f);
+  };
+ });
  sec.querySelectorAll("[data-quitar]").forEach(b=>b.onclick=async()=>{f[b.dataset.quitar]=null;await guardar(f);});
  const fb=$("#fBorrar"); if(fb)fb.onclick=async()=>{if(!confirm("¿Borrar los fichajes del "+fechaCorta(diaSel)+"?"))return;borrado={...f};await req("DELETE","fichajes?fecha=eq."+diaSel);await cargar();};
  const fd=$("#fDeshacer"); if(fd)fd.onclick=async()=>{const b=borrado;borrado=null;await guardar(b);};
