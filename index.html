@@ -1413,10 +1413,11 @@
    siguen al valor, formato condicional de solape/tramo inválido y
    saldo negativo, y las normas en la Leyenda (ver
    reglas-export-v0101.js). */
-const VERSION = "0.11.3.8";
+const VERSION = "0.11.3.9";
 /* Novedades por versión para el cuadro que abre el número del pie:
    textos breves, del más reciente al más antiguo. */
 const NOVEDADES = [
+  { v:"0.11.3.9", fecha:"21 dic 2026", lineas:["Corrección menor."]},
   { v:"0.11.3.8", fecha:"21 dic 2026", lineas:["Corrección de un fallo al guardar cambios en un día ya fichado."]},
   { v:"0.11.3.7", fecha:"20 dic 2026", lineas:["El cursor simulado del tour guiado ahora se coloca sobre la zona de la que habla cada paso y la sigue si la página se desplaza.","Las novedades se agrupan cuando varias versiones hacen lo mismo y cada versión lleva su fecha."]},
   { v:"0.11.3.6", etiqueta:"v0.11.3 – v0.11.3.6", fecha:"19 dic 2026", lineas:["Mejoras visuales y corrección de cálculo."]},
@@ -7930,7 +7931,7 @@ function render(){
  sec.querySelectorAll("[data-fichar]").forEach(b=>b.onclick=async()=>{f[b.dataset.fichar]=horaAhora();
    if(b.dataset.fichar==="entrada"&&!f.salida){const h=horarioF(f.fecha);const d=new Date(f.fecha+"T12:00:00");const vie=d.getDay()===5,verano=d.getMonth()===6||d.getMonth()===7;const obj=verano?h.objetivoVerano:(vie?h.objetivoV:h.objetivoLJ);const comida=(vie||verano)?0:h.comidaDefecto;const s=seg(h.entrada)+obj+comida;f.salida=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");}
    await guardar(f);});
- sec.querySelectorAll("[data-ajuste]").forEach(b=>b.onclick=async()=>{const[k,delta]=b.dataset.ajuste.split("|");if(!f[k])return;const s=seg(f[k])+Number(delta);f[k]=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");await guardar(f);});
+ sec.querySelectorAll("[data-ajuste]").forEach(b=>b.onclick=async()=>{const[k,delta]=b.dataset.ajuste.split("|");if(!f[k])return;const exacta=f[k].split(":").length>=3;const s=seg(f[k])+Number(delta);f[k]=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");if(!exacta)f[k]=f[k].slice(0,5);await guardar(f);});
  $("#fGuardar").onclick=async()=>{f.tipo_salida=$("#fTipo").value||null;f.observaciones=$("#fObs").value||null;f.objetivo_ajustado=$("#fObjetivo").value?seg($("#fObjetivo").value):null;await guardar(f);};
  const fo=$("#fObjetivo"); if(fo)fo.onchange=async()=>{f.objetivo_ajustado=fo.value?seg(fo.value):null;await guardar(f);};
  $("#fExcel").onclick=descargar;
@@ -7940,7 +7941,7 @@ function render(){
  sec.querySelectorAll("[data-dia]").forEach(el=>{el.onclick=e=>{e.stopPropagation();abrirDia(el.dataset.dia);};el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();abrirDia(el.dataset.dia);}};});
  const ff=$("#fFecha"); if(ff)ff.onchange=()=>{if(ff.value)abrirDia(ff.value);};
  const vh=$("#fVolverHoy"); if(vh)vh.onclick=()=>abrirDia(hoy);
- sec.querySelectorAll("[data-hora]").forEach(inp=>inp.onchange=async()=>{f[inp.dataset.hora]=inp.value||null;await guardar(f);});
+ sec.querySelectorAll("[data-hora]").forEach(inp=>inp.onchange=async()=>{f[inp.dataset.hora]=inp.value?inp.value.slice(0,5):null;await guardar(f);});
  sec.querySelectorAll("[data-quitar]").forEach(b=>b.onclick=async()=>{f[b.dataset.quitar]=null;await guardar(f);});
  const fb=$("#fBorrar"); if(fb)fb.onclick=async()=>{if(!confirm("¿Borrar los fichajes del "+fechaCorta(diaSel)+"?"))return;borrado={...f};await req("DELETE","fichajes?fecha=eq."+diaSel);await cargar();};
  const fd=$("#fDeshacer"); if(fd)fd.onclick=async()=>{const b=borrado;borrado=null;await guardar(b);};
