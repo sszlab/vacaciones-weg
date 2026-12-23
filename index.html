@@ -1413,17 +1413,13 @@
    siguen al valor, formato condicional de solape/tramo inválido y
    saldo negativo, y las normas en la Leyenda (ver
    reglas-export-v0101.js). */
-const VERSION = "0.11.3.12";
+const VERSION = "0.11.3.13";
 /* Novedades por versión para el cuadro que abre el número del pie:
    textos breves, del más reciente al más antiguo. */
 const NOVEDADES = [
+  { v:"0.11.3.13", fecha:"23 dic 2026", lineas:["Correcciones menores en los fichajes y en el tour guiado."]},
   { v:"0.11.3.12", fecha:"23 dic 2026", lineas:["Horario nuevo desde el 1 de enero de 2027 en los fichajes: entrada 07:30, salida 16:45 de lunes a jueves, 14:30 los viernes y 15:00 en julio y agosto. Los días anteriores no cambian."]},
-  { v:"0.11.3.11", fecha:"21 dic 2026", lineas:["Corrección menor."]},
-  { v:"0.11.3.10", fecha:"21 dic 2026", lineas:["Corrección menor."]},
-  { v:"0.11.3.9", fecha:"21 dic 2026", lineas:["Corrección menor."]},
-  { v:"0.11.3.8", fecha:"21 dic 2026", lineas:["Corrección de un fallo al guardar cambios en un día ya fichado."]},
-  { v:"0.11.3.7", fecha:"20 dic 2026", lineas:["El cursor simulado del tour guiado ahora se coloca sobre la zona de la que habla cada paso y la sigue si la página se desplaza.","Las novedades se agrupan cuando varias versiones hacen lo mismo y cada versión lleva su fecha."]},
-  { v:"0.11.3.6", etiqueta:"v0.11.3 – v0.11.3.6", fecha:"19 dic 2026", lineas:["Mejoras visuales y corrección de cálculo."]},
+  { v:"0.11.3.11", etiqueta:"v0.11.3 – v0.11.3.11", fecha:"19–21 dic 2026", lineas:["Mejoras visuales, correcciones de cálculo y de guardado, y el cursor simulado del tour guiado colocado sobre la zona de cada paso."]},
   { v:"0.11.2", fecha:"19 dic 2026", lineas:["Corrección de acceso."]},
   { v:"0.11.1", fecha:"19 dic 2026", lineas:["Corrección de un bloqueo al abrir el programa."]},
   { v:"0.11.0", fecha:"19 dic 2026", lineas:["Mejoras internas."]},
@@ -6142,7 +6138,7 @@ const DEMOS = {
      con los tiradores a ~1/3 y ~2/3 y el botón dice el rango.
      No se pulsa «Añadir»: no se guarda nada. */
   barra: {
-    dur: 3800,
+    dur: 5200,
     preparar(){ demoIrCalendario(2026, 11); },
     ciclo(d){
       if(state.quick) cerrarEditor();
@@ -6157,9 +6153,27 @@ const DEMOS = {
       programarEnDemo(d, ()=>{
         abrirEditor("2026-12-14");
         if(state.quick){ state.quick.c = "V"; renderCalendario(); }
+        /* El cursor simulado agarra el tirador final de la barra, lo
+           arrastra dos días a la derecha y lo devuelve a su sitio. */
+        const rango = document.getElementById("qRangoFin");
+        if(!rango) return;
+        const base = Number(rango.value), maxV = Number(rango.max);
+        const ponerCursor = ()=>{
+          const r = rango.getBoundingClientRect();
+          window.__cursorDemo = { x: r.left + r.width*(maxV ? Number(rango.value)/maxV : 0), y: r.top + r.height/2 };
+        };
+        const mover = (valor)=>{
+          rango.value = String(Math.max(0, Math.min(maxV, valor)));
+          rango.dispatchEvent(new Event("input", {bubbles:true}));
+          ponerCursor();
+        };
+        programarEnDemo(d, ponerCursor, 600);
+        programarEnDemo(d, ()=>mover(base+2), 1300);
+        programarEnDemo(d, ()=>mover(base), 2300);
+        programarEnDemo(d, ()=>{ window.__cursorDemo = null; }, 3100);
       }, 650);
     },
-    limpiar(){ if(state.quick) cerrarEditor(); state.selDias = new Set(); state.selAncla = null; }
+    limpiar(){ window.__cursorDemo = null; if(state.quick) cerrarEditor(); state.selDias = new Set(); state.selAncla = null; }
   },
   /* Tour: «Pedir vacaciones» con la persona y el tramo ya
      rellenos. Se muestra el formulario, pero NO se pulsa «Marcar
@@ -7630,6 +7644,8 @@ function pintarUltimosCambios(grupos, parpadear){
    arriba a la izquierda y descolocado tras el scroll suave). */
 (function(){var c=document.createElement("div");c.id="tourCursor";c.hidden=true;c.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z" fill="#fff" stroke="#111" stroke-width="1.5"/></svg>';document.body.appendChild(c);
 function colocar(){
+ if(window.__cursorDemo){var p=window.__cursorDemo;if(c.hidden)c.hidden=false;
+  c.style.left=(p.x-5*22/24)+"px";c.style.top=(p.y-3*22/24)+"px";return;}
  var hl=document.querySelector(".tour-hl"),box=document.getElementById("tourBox");
  if(!hl||!box||box.hidden){if(!c.hidden)c.hidden=true;return;}
  var r=hl.getBoundingClientRect();
@@ -7703,7 +7719,13 @@ async function guardar(f){
  try{
   await req("POST","fichajes?on_conflict=usuario_id,fecha",[f],"resolution=merge-duplicates,return=representation");
  }catch(e){alert("No se pudo guardar el fichaje ("+e.message+"). Se recarga el estado guardado.");await cargar();return}
- await sincronizarAusencia(f); await cargar();
+ await sincronizarAusencia(f); await cargar(); avisoGuardado();
+}
+function avisoGuardado(){
+ let t=document.getElementById("fichGuardado");
+ if(!t){t=document.createElement("div");t.id="fichGuardado";t.className="fich-guardado";t.textContent="✓ Guardado";document.body.appendChild(t);}
+ t.classList.remove("visible"); void t.offsetWidth; t.classList.add("visible");
+ clearTimeout(t._timer); t._timer=setTimeout(()=>t.classList.remove("visible"),1800);
 }
 async function cargar(){
  try{const fr=await fetch(SB_FN+"/festivos?select=fecha",{headers:{"x-team-password":claveEquipo()}}); if(fr.ok) festivosF=new Set((await fr.json()).map(x=>x.fecha));}catch(e){}
@@ -7755,11 +7777,12 @@ function desviaciones(f){
   regreso_comida:f.regreso_comida?(seg(h.comidaSalida)+comidaDef)-seg(f.regreso_comida):null,
   salida_cafe:durCafe==null?null:0,
   regreso_cafe:durCafe==null?null:-Math.max(0,durCafe-h.cafeSinRecuperar),
-  prevista,salidaEstandar};
+  prevista,salidaEstandar,
+  salidaColor:f.salida?(prevista!=null?seg(f.salida)-prevista:seg(f.salida)-salidaEstandar):null};
 }
-function horaCelda(t,desv){if(!t)return '<span class="fich-vacio">—</span>';const est=t.split(":").length<3;
+function horaCelda(t,desv,colorDesv){if(!t)return '<span class="fich-vacio">—</span>';const est=t.split(":").length<3;
  const tit=[est?"Hora estimada":"",desv!=null?("Desviación "+textoDesv(desv)+" frente al horario estándar de ese día"):""].filter(Boolean).join(" · ");
- return `<span class="fich-hora${claseDesv(desv)}"${tit?` title="${tit}"`:""}>${t}${est?'<i class="fich-punto" aria-label="estimada"></i>':""}</span>`}
+ return `<span class="fich-hora${claseDesv(colorDesv===undefined?desv:colorDesv)}"${tit?` title="${tit}"`:""}>${t}${est?'<i class="fich-punto" aria-label="estimada"></i>':""}</span>`}
 function inyectarEstilos(){
  if($("#fich-estilos"))return;
  const st=document.createElement("style");st.id="fich-estilos";st.textContent=`
@@ -7886,6 +7909,11 @@ function inyectarEstilos(){
   .fich-ajustes button{min-height:1.45rem}
  }
  .fich-undo{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--surface2);border:1px solid var(--line-strong);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:13.5px;font-weight:600}
+ .fich-guardado{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);z-index:9500;background:var(--accent-strong);color:#fff;font-weight:800;font-size:14px;padding:10px 18px;border-radius:99px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease}
+ .fich-guardado.visible{opacity:1;transform:translate(-50%,0)}
+ @media (prefers-reduced-motion:reduce){.fich-guardado{transition:none}}
+ .fich-resumen button.mini{font:inherit;text-align:left;cursor:pointer;color:var(--ink)}
+ .fich-resumen button.mini:hover{border-color:var(--accent)}
  `;
  document.head.appendChild(st);
 }
@@ -7904,7 +7932,7 @@ function render(){
  const tiles=[["entrada","Entrada",1],["salida_comida","Salida comida",0],["salida_cafe","Salida café",0],["salida","Salida",1],["regreso_comida","Entrada comida",0],["regreso_cafe","Entrada café",0]];
  const desv=desviaciones(f);
  const siguiente=esHoy&&!esFinde?(["entrada","salida_comida","regreso_comida","salida_cafe","regreso_cafe","salida"].find(k=>!f[k])||null):null;
- const pctDia=(c.horas!=null&&c.objetivo>0)?Math.max(0,Math.min(100,Math.round(100*c.horas/c.objetivo))):null;
+ const pctDia=(c.horas!=null&&c.objetivo>0)?Math.max(0,Math.round(100*c.horas/c.objetivo)):null;
  sec.innerHTML=`
  <div class="fich-head"><div><h2>Fichajes</h2><p class="fich-sub">${fechaBonita(hoy)}</p></div>
  <button class="btn ghost small" id="fExcel">Descargar Excel</button></div>
@@ -7915,13 +7943,13 @@ function render(){
  <div class="fich-dia-bar"><div class="campo"><label for="fFecha">Día a editar</label><input type="date" lang="es" id="fFecha" value="${diaSel}"></div>
  ${esHoy?"":'<button class="btn ghost small" id="fVolverHoy">Volver a hoy</button>'}
  <span class="fich-leyenda" style="margin:0">Saldo del día: <strong class="${claseSaldo(c.saldo).trim()}">${fmt(c.saldo)}</strong>${desv.prevista!=null&&!f.salida?` · Salida prevista <strong>${segAHora(desv.prevista)}</strong>`:""}</span>
- ${pctDia!=null?`<span class="fich-progreso" role="img" aria-label="${pctDia}% del objetivo del día"><i class="${c.saldo<0?"neg":""}" style="width:${pctDia}%"></i></span><span class="fich-leyenda" style="margin:0">${pctDia}% del objetivo</span>`:""}</div>
+ ${pctDia!=null?`<span class="fich-progreso" role="img" aria-label="${pctDia}% del objetivo del día"><i class="${c.saldo<0?"neg":""}" style="width:${Math.min(100,pctDia)}%"></i></span><span class="fich-leyenda" style="margin:0">${pctDia}% del objetivo</span>`:""}</div>
  <div class="fich-grid">
- ${tiles.map(([k,t,principal])=>`<div class="fich-tile${principal?" principal":""}${f[k]?"":" vacia"}${k===siguiente?" siguiente":""}">
-   <div class="fich-top"><span class="fich-etiqueta">${t}${desv[k]!=null?` <span class="fich-desv ${nivelDesv(desv[k])===0?"fich-neutro":(desv[k]>0?"fich-pos":"fich-neg")}" title="Desviación frente al horario estándar de ese día">${textoDesv(desv[k])}</span>`:""}</span><span class="fich-valor">${horaCelda(f[k],desv[k])}</span></div>
+ ${tiles.map(([k,t,principal])=>{const dv=k==="salida"?desv.salidaColor:desv[k];return `<div class="fich-tile${principal?" principal":""}${f[k]?"":" vacia"}${k===siguiente?" siguiente":""}">
+   <div class="fich-top"><span class="fich-etiqueta">${t}${dv!=null?` <span class="fich-desv ${nivelDesv(dv)===0?"fich-neutro":(dv>0?"fich-pos":"fich-neg")}" title="${k==="salida"?"Desviación frente a la salida prevista desde tu entrada real":"Desviación frente al horario estándar de ese día"}">${textoDesv(dv)}</span>`:""}</span><span class="fich-valor">${horaCelda(f[k],desv[k],dv)}</span></div>
    <div class="fich-fila"><input type="text" inputmode="numeric" autocomplete="off" placeholder="--:--" maxlength="8" data-hora="${k}" value="${f[k]||""}" aria-label="Hora de ${t}" title="Escribe hora y minutos (7:30) para una hora estimada, o con segundos (7:30:45) para una hora real." ${esFinde?"disabled":""}>${esHoy?`<button class="btn${principal?"":" ghost"}" data-fichar="${k}" title="Pone la hora exacta de ahora, con segundos" ${esFinde?"disabled":""}>Fichar ahora</button>`:""}</div>
    <div class="fich-fila"><div class="fich-ajustes" role="group" aria-label="Ajustar ${t} en minutos">${[-300,-60,60,300].map(d=>`<button data-ajuste="${k}|${d}" ${esFinde||!f[k]?"disabled":""} title="${d<0?"Restar":"Sumar"} ${Math.abs(d/60)} min">${d<0?"−":"+"}${Math.abs(d/60)}</button>`).join("")}</div>${f[k]?`<button class="fich-quitar" data-quitar="${k}" ${esFinde?"disabled":""} title="Quitar hora de ${t}" aria-label="Quitar hora de ${t}">×</button>`:""}</div>
- </div>`).join("")}
+ </div>`}).join("")}
  </div>
  <div class="fich-form">
   <div class="campo"><label for="fObjetivo">Objetivo del día</label><input type="time" lang="es" step="1" id="fObjetivo" value="${segAHora(f.objetivo_ajustado)}" aria-label="Objetivo ajustado del día" ${esFinde?"disabled":""}><div class="fich-leyenda" style="margin-top:3px">Vacío = normal (${fmt(objetivo({...f,objetivo_ajustado:null})).replace("+","")})</div></div>
@@ -7933,10 +7961,10 @@ function render(){
  <div id="fStatsFichajes"></div>
  <div class="card fich-card" id="fHistorial"><div class="fich-hist-head"><h3>Historial</h3><select id="fMesFiltro" aria-label="Filtrar historial por mes"><option value="">Todos los meses</option>${[...new Set(filas.map(x=>x.fecha.slice(0,7)))].sort().reverse().map(m=>`<option value="${m}">${m.slice(5)}/${m.slice(0,4)}</option>`).join("")}</select></div><p class="sub">Pincha un día para editar sus fichajes. Horas sin segundos, con punto, son estimadas. <span class="fich-hora fich-dp3">Verde</span> suma a la bolsa y <span class="fich-hora fich-dn3">rojo</span> resta; cuanto más intenso, más suma o resta a la bolsa frente al horario estándar de ese día (hasta 2026: entrada 08:00 y salida 17:15, o 15:00 el viernes; desde 2027: entrada 07:30 y salida 16:45, 14:30 el viernes y 15:00 en julio y agosto; comida 13:30–14:30, café 20 min). Salir a la hora estándar es neutro.</p>
  <div class="fich-tabla-wrap"><table class="fich-tabla"><thead><tr><th>Fecha</th><th class="num">Entrada</th><th class="num">Salida</th><th class="num">Horas</th><th class="num col-obj">Objetivo</th><th class="num">Saldo</th><th class="num">Bolsa</th><th></th></tr></thead><tbody>
- ${(()=>{let b=0;const filasHtml=filas.map(x=>{const cc=calc(x);if(cc.saldo!=null&&x.fecha.startsWith(ano))b+=cc.saldo;const dx=desviaciones(x);return `<tr data-dia="${x.fecha}" tabindex="0" class="${x.fecha===diaSel?"fich-sel":""}" title="Editar ${fechaCorta(x.fecha)}"><td>${fechaCorta(x.fecha)}</td><td class="num">${horaCelda(x.entrada,dx.entrada)}</td><td class="num">${horaCelda(x.salida,dx.salida)}</td><td class="num">${fmt(cc.horas)}</td><td class="num col-obj">${fmt(cc.objetivo)}</td><td class="num${claseSaldo(cc.saldo)}">${fmt(cc.saldo)}</td><td class="num${claseSaldo(b)}">${fmt(b)}</td><td><button class="fich-editar" data-dia="${x.fecha}">Editar</button></td></tr>`});return filasHtml.reverse().join("")})()}
+ ${(()=>{let b=0;const filasHtml=filas.map(x=>{const cc=calc(x);if(cc.saldo!=null&&x.fecha.startsWith(ano))b+=cc.saldo;const dx=desviaciones(x);return `<tr data-dia="${x.fecha}" tabindex="0" class="${x.fecha===diaSel?"fich-sel":""}" title="Editar ${fechaCorta(x.fecha)}"><td>${fechaCorta(x.fecha)}</td><td class="num">${horaCelda(x.entrada,dx.entrada)}</td><td class="num">${horaCelda(x.salida,dx.salida,dx.salidaColor)}</td><td class="num">${fmt(cc.horas)}</td><td class="num col-obj">${fmt(cc.objetivo)}</td><td class="num${claseSaldo(cc.saldo)}">${fmt(cc.saldo)}</td><td class="num${claseSaldo(b)}">${fmt(b)}</td><td><button class="fich-editar" data-dia="${x.fecha}">Editar</button></td></tr>`});return filasHtml.reverse().join("")})()}
  </tbody></table></div></div>`;
  sec.querySelectorAll("[data-fichar]").forEach(b=>b.onclick=async()=>{f[b.dataset.fichar]=horaAhora();
-   if(b.dataset.fichar==="entrada"&&!f.salida){const h=horarioF(f.fecha);const d=new Date(f.fecha+"T12:00:00");const vie=d.getDay()===5,verano=d.getMonth()===6||d.getMonth()===7;const obj=verano?h.objetivoVerano:(vie?h.objetivoV:h.objetivoLJ);const comida=(vie||verano)?0:h.comidaDefecto;const s=seg(h.entrada)+obj+comida;f.salida=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");}
+   if(b.dataset.fichar==="entrada"&&!f.salida){const h=horarioF(f.fecha);const d=new Date(f.fecha+"T12:00:00");const vie=d.getDay()===5,verano=d.getMonth()===6||d.getMonth()===7;const obj=verano?h.objetivoVerano:(vie?h.objetivoV:h.objetivoLJ);const comida=(vie||verano)?0:h.comidaDefecto;const oficial=seg(h.entrada)+obj+comida;const prevista=seg(f.entrada)+obj+comida;const s=Math.max(oficial-900,Math.min(oficial,prevista));f.salida=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");}
    await guardar(f);});
  sec.querySelectorAll("[data-ajuste]").forEach(b=>b.onclick=async()=>{const[k,delta]=b.dataset.ajuste.split("|");if(!f[k])return;const exacta=f[k].split(":").length>=3;const s=seg(f[k])+Number(delta);f[k]=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");if(!exacta)f[k]=f[k].slice(0,5);await guardar(f);});
  $("#fGuardar").onclick=async()=>{f.tipo_salida=$("#fTipo").value||null;f.observaciones=$("#fObs").value||null;f.objetivo_ajustado=$("#fObjetivo").value?seg($("#fObjetivo").value):null;await guardar(f);};
@@ -8009,8 +8037,8 @@ function stats(abrirDia){
  const mejor=con.length?con.reduce((a,x)=>x.c.saldo>a.c.saldo?x:a):null, peor=con.length?con.reduce((a,x)=>x.c.saldo<a.c.saldo?x:a):null;
  const nPos=con.filter(x=>x.c.saldo>0).length, nNeg=con.filter(x=>x.c.saldo<0).length;
  const resumen=`<div class="fich-resumen">
-  <div class="mini"><div class="k-label">Mejor día</div><div class="valor fich-pos">${mejor?fmt(mejor.c.saldo):"—"}</div><div class="detalle">${mejor?fechaCorta(mejor.f.fecha):""}</div></div>
-  <div class="mini"><div class="k-label">Peor día</div><div class="valor fich-neg">${peor?fmt(peor.c.saldo):"—"}</div><div class="detalle">${peor?fechaCorta(peor.f.fecha):""}</div></div>
+  <button type="button" class="mini" ${mejor?`data-dia="${mejor.f.fecha}" title="Editar ${fechaCorta(mejor.f.fecha)}"`:"disabled"}><div class="k-label">Mejor día</div><div class="valor fich-pos">${mejor?fmt(mejor.c.saldo):"—"}</div><div class="detalle">${mejor?fechaCorta(mejor.f.fecha):""}</div></button>
+  <button type="button" class="mini" ${peor?`data-dia="${peor.f.fecha}" title="Editar ${fechaCorta(peor.f.fecha)}"`:"disabled"}><div class="k-label">Peor día</div><div class="valor fich-neg">${peor?fmt(peor.c.saldo):"—"}</div><div class="detalle">${peor?fechaCorta(peor.f.fecha):""}</div></button>
   <div class="mini"><div class="k-label">Días en positivo</div><div class="valor">${nPos} de ${con.length}</div><div class="detalle">${nNeg} en negativo</div></div>
   <div class="mini"><div class="k-label">Horas estimadas</div><div class="valor">${pct}%</div><div class="detalle">sin segundos</div></div></div>`;
  const html=kpis+resumen+`<div class="fich-cols">${tablaBarras(porSemana,"Bolsa por semana",k=>"Semana del "+fechaCorta(k))}${tablaBarras(porMes,"Bolsa por mes",nombreMes)}</div>`+grafico
@@ -8032,7 +8060,8 @@ function stats(abrirDia){
  });};
  const vieja=$("#fStatsUsuarios"); if(vieja)vieja.remove();
  const card=$("#fStatsFichajes");
- if(card){card.innerHTML=html; conectarGrafico(card);}}
+ if(card){card.innerHTML=html; conectarGrafico(card);
+  card.querySelectorAll("[data-dia]").forEach(el=>{el.onclick=()=>{if(abrirDia)abrirDia(el.dataset.dia);};});}}
 function descargar(){
  const rows=[["Fecha","Entrada","Salida","Salida comida","Regreso comida","Salida café","Regreso café","Horas","Objetivo","Saldo","Observaciones"],
  ...filas.map(x=>{const c=calc(x);return[x.fecha,x.entrada||"",x.salida||"",x.salida_comida||"",x.regreso_comida||"",x.salida_cafe||"",x.regreso_cafe||"",fmt(c.horas),fmt(c.objetivo),fmt(c.saldo),x.observaciones||""]})];
