@@ -1413,10 +1413,11 @@
    siguen al valor, formato condicional de solape/tramo inválido y
    saldo negativo, y las normas en la Leyenda (ver
    reglas-export-v0101.js). */
-const VERSION = "0.11.3.11";
+const VERSION = "0.11.3.12";
 /* Novedades por versión para el cuadro que abre el número del pie:
    textos breves, del más reciente al más antiguo. */
 const NOVEDADES = [
+  { v:"0.11.3.12", fecha:"23 dic 2026", lineas:["Horario nuevo desde el 1 de enero de 2027 en los fichajes: entrada 07:30, salida 16:45 de lunes a jueves, 14:30 los viernes y 15:00 en julio y agosto. Los días anteriores no cambian."]},
   { v:"0.11.3.11", fecha:"21 dic 2026", lineas:["Corrección menor."]},
   { v:"0.11.3.10", fecha:"21 dic 2026", lineas:["Corrección menor."]},
   { v:"0.11.3.9", fecha:"21 dic 2026", lineas:["Corrección menor."]},
@@ -7664,12 +7665,15 @@ async function req(metodo,ruta,cuerpo,prefer){
 }
 function seg(t){if(!t)return null;const p=t.split(":").map(Number);return p[0]*3600+p[1]*60+(p[2]||0)}
 function fmt(s){if(s==null)return"—";const a=Math.abs(s);return (s<0?"−":"+")+Math.floor(a/3600)+":"+String(Math.floor(a%3600/60)).padStart(2,"0")+":"+String(a%60).padStart(2,"0")}
-/* Horarios de fichajes por fecha de vigencia. Si el horario cambia el año
-   que viene, se AÑADE una entrada con su "desde" (p. ej. "2027-01-01") y
-   los días anteriores siguen con el horario que tenían: ni el objetivo ni
-   los colores se recalculan hacia atrás. Aún sin confirmar: solo vigente. */
+/* Horarios de fichajes por fecha de vigencia. Si el horario cambia, se
+   AÑADE una entrada con su "desde" y los días anteriores siguen con el
+   horario que tenían: ni el objetivo ni los colores se recalculan hacia
+   atrás. Desde el 1-ene-2027: entrada 07:30; salida 16:45 L-J, 14:30
+   viernes y 15:00 en julio/agosto (objetivos 8:15 / 7:00 / 7:30). */
 const HORARIOS_FICHAJES=[
  {desde:"0000-01-01",entrada:"08:00:00",objetivoLJ:29700,objetivoV:25200,objetivoVerano:27000,
+  comidaSalida:"13:30:00",comidaEntrada:"14:30:00",comidaDefecto:3600,cafeSinRecuperar:1200},
+ {desde:"2027-01-01",entrada:"07:30:00",objetivoLJ:29700,objetivoV:25200,objetivoVerano:27000,
   comidaSalida:"13:30:00",comidaEntrada:"14:30:00",comidaDefecto:3600,cafeSinRecuperar:1200}
 ];
 function horarioF(fecha){let h=HORARIOS_FICHAJES[0];for(const x of HORARIOS_FICHAJES)if(fecha>=x.desde)h=x;return h}
@@ -7730,9 +7734,10 @@ function textoDesv(d){if(d==null)return "";const m=Math.round(Math.abs(d)/60);if
 /* Desviación favorable (+) o desfavorable (−) de cada fichaje frente al
    horario estándar vigente ESE día (horarioF, configurable por fecha de
    vigencia: un horario nuevo no recolorea ni recalcula días anteriores).
-   Entrada estándar 08:00 y salida estándar = entrada estándar + objetivo
-   del día + comida por defecto (17:15 L-J, 15:00 viernes): entrar 07:30
-   suma +30 y salir 15:00 un viernes es neutro, sin doble conteo. La suma
+   La salida estándar = entrada estándar + objetivo del día + comida por
+   defecto (hasta 2026: 08:00 → 17:15 L-J y 15:00 viernes; desde 2027:
+   07:30 → 16:45 L-J, 14:30 viernes y 15:00 en julio/agosto), sin doble
+   conteo. La suma
    de desviaciones de un día completo es su saldo real. La salida prevista
    (para cumplir objetivo desde la entrada real) es solo orientativa. */
 function desviaciones(f){
@@ -7926,7 +7931,7 @@ function render(){
   ${existe?'<button class="btn ghost small" id="fBorrar">Borrar día</button>':""}
  </div></div>
  <div id="fStatsFichajes"></div>
- <div class="card fich-card" id="fHistorial"><div class="fich-hist-head"><h3>Historial</h3><select id="fMesFiltro" aria-label="Filtrar historial por mes"><option value="">Todos los meses</option>${[...new Set(filas.map(x=>x.fecha.slice(0,7)))].sort().reverse().map(m=>`<option value="${m}">${m.slice(5)}/${m.slice(0,4)}</option>`).join("")}</select></div><p class="sub">Pincha un día para editar sus fichajes. Horas sin segundos, con punto, son estimadas. <span class="fich-hora fich-dp3">Verde</span> suma a la bolsa y <span class="fich-hora fich-dn3">rojo</span> resta; cuanto más intenso, más suma o resta a la bolsa frente al horario estándar de ese día (entrada 08:00, salida 17:15 o 15:00 el viernes, comida 13:30–14:30, café 20 min). Salir a la hora estándar es neutro.</p>
+ <div class="card fich-card" id="fHistorial"><div class="fich-hist-head"><h3>Historial</h3><select id="fMesFiltro" aria-label="Filtrar historial por mes"><option value="">Todos los meses</option>${[...new Set(filas.map(x=>x.fecha.slice(0,7)))].sort().reverse().map(m=>`<option value="${m}">${m.slice(5)}/${m.slice(0,4)}</option>`).join("")}</select></div><p class="sub">Pincha un día para editar sus fichajes. Horas sin segundos, con punto, son estimadas. <span class="fich-hora fich-dp3">Verde</span> suma a la bolsa y <span class="fich-hora fich-dn3">rojo</span> resta; cuanto más intenso, más suma o resta a la bolsa frente al horario estándar de ese día (hasta 2026: entrada 08:00 y salida 17:15, o 15:00 el viernes; desde 2027: entrada 07:30 y salida 16:45, 14:30 el viernes y 15:00 en julio y agosto; comida 13:30–14:30, café 20 min). Salir a la hora estándar es neutro.</p>
  <div class="fich-tabla-wrap"><table class="fich-tabla"><thead><tr><th>Fecha</th><th class="num">Entrada</th><th class="num">Salida</th><th class="num">Horas</th><th class="num col-obj">Objetivo</th><th class="num">Saldo</th><th class="num">Bolsa</th><th></th></tr></thead><tbody>
  ${(()=>{let b=0;const filasHtml=filas.map(x=>{const cc=calc(x);if(cc.saldo!=null&&x.fecha.startsWith(ano))b+=cc.saldo;const dx=desviaciones(x);return `<tr data-dia="${x.fecha}" tabindex="0" class="${x.fecha===diaSel?"fich-sel":""}" title="Editar ${fechaCorta(x.fecha)}"><td>${fechaCorta(x.fecha)}</td><td class="num">${horaCelda(x.entrada,dx.entrada)}</td><td class="num">${horaCelda(x.salida,dx.salida)}</td><td class="num">${fmt(cc.horas)}</td><td class="num col-obj">${fmt(cc.objetivo)}</td><td class="num${claseSaldo(cc.saldo)}">${fmt(cc.saldo)}</td><td class="num${claseSaldo(b)}">${fmt(b)}</td><td><button class="fich-editar" data-dia="${x.fecha}">Editar</button></td></tr>`});return filasHtml.reverse().join("")})()}
  </tbody></table></div></div>`;
